@@ -138,3 +138,12 @@ def test_index_html_al_dia():
 def test_lineas_del_mapa_continuas():
     # En el mapa, el borde discontinuo significa «si da tiempo»; las líneas de los días no pueden usarlo.
     assert "line-dasharray" not in build.JS, "Las líneas del recorrido deben ser continuas: el discontinuo ya marca las paradas opcionales"
+
+
+def test_dia_17_termina_con_la_devolucion_del_coche():
+    d17 = next(d for d in build.DAYS if d["id"] == "d17")
+    last = d17["stops"][-1]
+    assert last[0] == build.CAR_RETURN, f'd17: la última parada debe ser la devolución del coche a las {build.CAR_RETURN}, no «{last[0]}»'
+    ret = first_minutes(build.CAR_RETURN)
+    for s in d17["stops"][:-1]:
+        assert first_minutes(s[0]) < ret, f'd17: «{s[1]}» ({s[0]}) es después de devolver el coche ({build.CAR_RETURN})'

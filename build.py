@@ -10,6 +10,7 @@ from urllib.parse import quote_plus
 
 UPDATED = "19 de diciembre de 2026"
 CAR_PICKUP = "9:00"  # recogida del coche el día 15 en el aeropuerto
+CAR_RETURN = "18:30"  # devolución del coche el día 17 en el aeropuerto
 
 AIRPORT = ("Aeropuerto de Edimburgo", 55.9500, -3.3725)
 NIGHTS = [
@@ -99,8 +100,8 @@ DAYS = [
              "Es el último sitio cómodo para comer antes de Stirling.", "Sin reserva", None, None),
             ("14:05–15:20", "National Wallace Monument", "Torre victoriana de 67 m sobre la colina de Abbey Craig, con la espada atribuida a William Wallace y 246 escalones hasta el mirador.",
              "Desde arriba se ven el castillo de Stirling y el lugar de la batalla del puente de Stirling (1297), donde Wallace venció a los ingleses.", "~50 min desde Dunkeld. <strong>Entrad antes de las 15:00</strong> (última entrada 1 h antes del cierre). Confirmad horario de invierno y los 2 días de cierre de enero", "National Wallace Monument", (56.1388, -3.9180)),
-            ("16:15", "Devolución del coche en el aeropuerto", "",
-             "Termina la parte en coche.", "~45 min por la M9; tranvía al centro", "Edinburgh Airport", None),
+            (CAR_RETURN, "Devolución del coche en el aeropuerto", "",
+             "Termina la parte en coche.", "~45 min desde Stirling por la M9: salid hacia las 17:30. Después del Wallace quedan unas 2 h de margen. Tranvía al centro", "Edinburgh Airport", None),
         ],
         "end_point": (55.9500, -3.3725),
         "after": "Noche: cena y paseo por el Old Town iluminado.",
@@ -596,7 +597,7 @@ def build():
 <ul class="overview">{overview}</ul>
 <dl class="keyfacts">
 <div><dt>Luz</dt><dd>Amanece hacia las 8:40 y anochece hacia las 16:10. Lo de fuera va primero; las visitas a cubierto, al final del día.</dd></div>
-<div><dt>Coche</dt><dd>Se recoge el 15 a las {CAR_PICKUP} en el aeropuerto y se devuelve allí el 17. El 18 todo es a pie.</dd></div>
+<div><dt>Coche</dt><dd>Se recoge el 15 a las {CAR_PICKUP} en el aeropuerto y se devuelve allí el 17 a las {CAR_RETURN}. El 18 todo es a pie.</dd></div>
 <div><dt>Tren de Harry Potter</dt><dd>El Jacobite no funciona en enero; su temporada 2027 va del 5 de abril al 29 de octubre. Los trenes regulares de ScotRail sí cruzan el viaducto de Glenfinnan.</dd></div>
 </dl>
 </section>
