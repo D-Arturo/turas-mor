@@ -1,7 +1,8 @@
 name: Pipeline
 
 # Trabajo directo sobre main: cada push se prueba y, solo si todo pasa, se publica.
-# Si algo falla, la página sigue con la última versión buena y se abre un aviso «Pipeline roto en main».
+# Si fallan los tests o la publicación, la página sigue con la última versión buena. Después se comprueba la web real.
+# Cualquier fallo abre un aviso «Pipeline roto en main».
 on:
   push:
     branches: [main]
@@ -42,6 +43,11 @@ jobs:
             grep -E "^(FAILED|ERROR)|AssertionError|^E " pytest.log | head -60
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar la página probada, que es la que se publica
+        run: mkdir _site && cp index.html _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
 
   publicar:
     name: Publicar en GitHub Pages
@@ -54,24 +60,29 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  web:
+    # La página ya está publicada: si esto falla no se puede bloquear, así que abre el aviso.
+    name: Comprobar la web publicada
+    needs: publicar
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Generar la página
+      - name: Instalar pytest y el navegador
         run: |
-          python build.py
-          mkdir -p _site
-          cp index.html _site/index.html
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          pip install -r tests/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Abrir la web con el mapa real (specs/web_publicada.feature)
+        run: python -m pytest -q --tb=short tests/web_publicada.py
 
   aviso:
     name: Abrir o cerrar el aviso de pipeline roto
-    needs: [tests, publicar]
+    needs: [tests, publicar, web]
     if: always()
     runs-on: ubuntu-latest
     permissions:
@@ -83,18 +94,23 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Abrir o actualizar el aviso si algo ha fallado
-        if: needs.tests.result != 'success' || needs.publicar.result != 'success'
+        if: needs.web.result != 'success'  # también si no llegó a ejecutarse porque falló algo antes
         run: |
-          STAGE="los tests"; [ "${{ needs.tests.result }}" = "success" ] && STAGE="la publicación"
+          STAGE="los tests"; STATE="La página sigue mostrando la última versión que pasó los tests."
+          if [ "${{ needs.tests.result }}" = "success" ]; then STAGE="la publicación"; fi
+          if [ "${{ needs.publicar.result }}" = "success" ]; then
+            STAGE="la comprobación de la web publicada"
+            STATE="La versión nueva ya está publicada, pero no es la esperada o su mapa no carga. Puede ser un fallo pasajero del servicio de mapas: abre la página y, si se ve bien, relanza el trabajo."
+          fi
           BODY="Ha fallado ${STAGE} con el commit ${GITHUB_SHA::7}.
 
-          La página sigue mostrando la última versión que pasó los tests.
+          ${STATE}
 
           Qué revisar: ${RUN_URL}"
           NUM=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
           if [ -n "$NUM" ]; then gh issue comment "$NUM" --body "$BODY"; else gh issue create --title "$TITLE" --body "$BODY"; fi
       - name: Cerrar el aviso cuando todo vuelve a estar en verde
-        if: needs.tests.result == 'success' && needs.publicar.result == 'success'
+        if: needs.web.result == 'success'
         run: |
           NUM=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
           if [ -n "$NUM" ]; then gh issue close "$NUM" --comment "Arreglado: la pipeline vuelve a estar en verde (${GITHUB_SHA::7}). ${RUN_URL}"; fi

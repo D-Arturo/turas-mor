@@ -17,8 +17,8 @@ from pytest_bdd import given, parsers, scenarios, then
 import build
 
 ROOT = Path(__file__).resolve().parent.parent
-NAVEGADOR = {"pagina.feature", "informacion.feature"}  # las ejecuta test_pagina.py
-scenarios(*sorted(str(f) for f in (ROOT / "specs").glob("**/*.feature") if f.name not in NAVEGADOR))
+APARTE = {"pagina.feature", "informacion.feature", "web_publicada.feature"}  # las ejecutan test_pagina.py y web_publicada.py
+scenarios(*sorted(str(f) for f in (ROOT / "specs").glob("**/*.feature") if f.name not in APARTE))
 
 def html():
     """La página tal como la genera build.py."""
