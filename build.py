@@ -521,7 +521,7 @@ JS = r"""
         map.addSource('line-' + d.id, {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: d.line}}});
         map.addLayer({id: 'line-' + d.id, type: 'line', source: 'line-' + d.id,
           layout: {'line-cap': 'round', 'line-join': 'round'},
-          paint: {'line-color': col(d.id), 'line-width': 3, 'line-opacity': 0.9, 'line-dasharray': [2, 1.6]}});
+          paint: {'line-color': col(d.id), 'line-width': 3, 'line-opacity': 0.9}});
       });
       DATA.nights.forEach(function(n){
         var el = document.createElement('div'); el.className = 'mk-night'; el.title = n.label;

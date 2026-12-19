@@ -133,3 +133,8 @@ def test_javascript_sin_errores_de_sintaxis():
 def test_index_html_al_dia():
     with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as fh:
         assert fh.read() == HTML, "index.html no coincide con build.py: ejecuta «python3 build.py» y sube el resultado"
+
+
+def test_lineas_del_mapa_continuas():
+    # En el mapa, el borde discontinuo significa «si da tiempo»; las líneas de los días no pueden usarlo.
+    assert "line-dasharray" not in build.JS, "Las líneas del recorrido deben ser continuas: el discontinuo ya marca las paradas opcionales"
