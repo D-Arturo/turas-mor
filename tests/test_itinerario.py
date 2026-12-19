@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 scenarios(*sorted(str(f) for f in (ROOT / "specs").glob("**/*.feature") if f.name != "pagina.feature"))
 
 def html():
-    """La página, generada en cada test: mutmut necesita ver qué test ejecuta cada función de build.py."""
+    """La página tal como la genera build.py."""
     return build.build()
 
 # Escocia continental, con margen.
