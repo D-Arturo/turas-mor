@@ -6,16 +6,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-# En Windows, python3 puede ser solo el alias de Microsoft Store: se usa el primero que arranque de verdad.
-PY=()
-for candidate in "python3" "py -3" "python"; do
-  read -ra cmd <<< "$candidate"
-  if "${cmd[@]}" -c "import sys; sys.exit(sys.version_info[0] != 3)" >/dev/null 2>&1; then PY=("${cmd[@]}"); break; fi
-done
-if [ "${#PY[@]}" -eq 0 ]; then
-  echo "Falta Python 3: no funciona python3, py -3 ni python" >&2
-  exit 1
-fi
+source scripts/find-python.sh
 
 if ! "${PY[@]}" -c "import pytest, pytest_bdd" 2>/dev/null; then
   echo "Faltan pytest o pytest-bdd: ${PY[*]} -m pip install -r tests/requirements.txt" >&2

@@ -43,6 +43,35 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+  mutaciones:
+    # Informa de lo que los tests no detectan. No retrasa ni bloquea la publicación.
+    name: Mutation testing
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar pytest y mutmut
+        run: pip install -r tests/requirements.txt mutmut
+      - name: Ejecutar mutmut (scripts/mutation.sh)
+        run: bash scripts/mutation.sh 2>&1 | tee mutation.log; exit ${PIPESTATUS[0]}
+      - name: Resumen
+        run: |
+          {
+            jq -r '"## Mutation testing: \(.killed + .timeout) de \(.total) cambios detectados"' mutants/mutmut-cicd-stats.json
+            echo
+            echo "Para ver un superviviente: \`bash scripts/mutation.sh show <mutante>\`"
+            echo
+            echo '```'
+            sed -n '/^Sobreviven:/,$p' mutation.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   publicar:
     name: Publicar en GitHub Pages
     needs: tests

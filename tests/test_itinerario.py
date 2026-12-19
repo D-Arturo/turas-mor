@@ -19,7 +19,9 @@ import build
 ROOT = Path(__file__).resolve().parent.parent
 scenarios(*sorted(str(f) for f in (ROOT / "specs").glob("**/*.feature") if f.name != "pagina.feature"))
 
-HTML = build.build()
+def html():
+    """La página, generada en cada test: mutmut necesita ver qué test ejecuta cada función de build.py."""
+    return build.build()
 
 # Escocia continental, con margen.
 LAT_MIN, LAT_MAX = 55.5, 58.8
@@ -50,7 +52,7 @@ def in_scotland(lat, lon):
 
 
 def day_html(d):
-    return re.search(rf'<section class="panel day {d["id"]}"[\s\S]*?</section>', HTML).group(0)
+    return re.search(rf'<section class="panel day {d["id"]}"[\s\S]*?</section>', html()).group(0)
 
 
 def legs(d):
@@ -82,7 +84,7 @@ def _(numbers):
 
 @given("la página")
 def _():
-    assert HTML
+    assert html()
 
 
 @given("la lista de preparativos", target_fixture="checklist")
@@ -229,8 +231,19 @@ def _():
 @then("cada número del mapa está en la lista, y al revés")
 def _():
     in_map = {s["id"] for d in build.map_data()["days"] for s in d["stops"]}
-    in_list = set(re.findall(r'data-stop="([^"]+)"', HTML))
+    in_list = set(re.findall(r'data-stop="([^"]+)"', html()))
     assert in_map == in_list, f"Solo en el mapa: {sorted(in_map - in_list)}; solo en la lista: {sorted(in_list - in_map)}"
+
+
+@then("las paradas con sitio en el mapa llevan los números 1, 2, 3… en la lista y en el mapa")
+def _(days):
+    in_map = {d["id"]: [(s["n"], s["name"]) for s in d["stops"]] for d in build.map_data()["days"]}
+    for d in days:
+        expected = list(enumerate([s[1] for s in d["stops"] if s[6]], 1))
+        badges = re.findall(r'<button class="badge[^>]*>(\d+)</button>[\s\S]*?<h3>(.*?)</h3>', day_html(d))
+        in_list = [(int(n), unescape(name)) for n, name in badges]
+        assert in_list == expected, f'{d["id"]}: numeración equivocada en la lista: {in_list}'
+        assert in_map[d["id"]] == expected, f'{d["id"]}: numeración equivocada en el mapa: {in_map[d["id"]]}'
 
 
 @then("cada día tiene un color para el tema claro y otro para el oscuro")
@@ -245,12 +258,12 @@ def _():
 
 @then("el mapa es de OpenFreeMap")
 def _():
-    assert "https://tiles.openfreemap.org/styles/" in HTML
+    assert "https://tiles.openfreemap.org/styles/" in html()
 
 
 @then("no usa el servicio de mapas de Google")
 def _():
-    assert "maps.googleapis.com" not in HTML
+    assert "maps.googleapis.com" not in html()
 
 
 # ---------------------------------------------------------------- publicación
@@ -258,7 +271,7 @@ def _():
 @then("la página guardada es igual a la que sale de los datos")
 def _():
     saved = (ROOT / "index.html").read_text(encoding="utf-8")
-    assert saved == HTML, "index.html no coincide con build.py: ejecuta «python3 build.py» y sube el resultado"
+    assert saved == html(), "index.html no coincide con build.py: ejecuta «python3 build.py» y sube el resultado"
 
 
 @then("su código no tiene errores de escritura")
@@ -267,7 +280,7 @@ def _(tmp_path):
         if os.environ.get("CI"):
             pytest.fail("node no está instalado en la pipeline")
         pytest.skip("node no está instalado")
-    scripts = re.findall(r"<script>([\s\S]*?)</script>", HTML)
+    scripts = re.findall(r"<script>([\s\S]*?)</script>", html())
     assert scripts, "No encuentro el script de la página"
     path = tmp_path / "pagina.js"
     path.write_text(scripts[-1], encoding="utf-8")

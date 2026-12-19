@@ -10,6 +10,10 @@ Característica: Mapa del viaje
     Dados todos los días
     Entonces cada número del mapa está en la lista, y al revés
 
+  Escenario: Las paradas de cada día se numeran en orden
+    Dados todos los días
+    Entonces las paradas con sitio en el mapa llevan los números 1, 2, 3… en la lista y en el mapa
+
   Escenario: Cada día se distingue por su color
     Dados todos los días
     Entonces cada día tiene un color para el tema claro y otro para el oscuro

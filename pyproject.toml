@@ -1,0 +1,11 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+# Mutation testing: mutmut cambia build.py y mira si algún test lo detecta.
+# Se deja fuera «La página guardada está al día», que falla con casi cualquier cambio y taparía los huecos,
+# y los tests de navegador, que abren el index.html guardado y no verían la mutación.
+[tool.mutmut]
+source_paths = ["build.py"]
+also_copy = ["specs", "scripts", "index.html", "pyproject.toml"]
+pytest_add_cli_args_test_selection = ["tests/test_itinerario.py", "-k", "not guardada"]
