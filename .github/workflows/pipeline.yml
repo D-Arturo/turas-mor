@@ -28,8 +28,8 @@ jobs:
           node-version: "22"
       - name: Instalar pytest
         run: pip install pytest
-      - name: Ejecutar tests
-        run: python -m pytest -q --tb=short -rf 2>&1 | tee pytest.log; exit ${PIPESTATUS[0]}
+      - name: Comprobación completa (scripts/check.sh)
+        run: bash scripts/check.sh 2>&1 | tee pytest.log; exit ${PIPESTATUS[0]}
       - name: Resumen de fallos
         if: failure()
         run: |
