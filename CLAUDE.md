@@ -6,3 +6,4 @@
 - Antes de diseñar o cambiar el mapa, carga las skills `frontend-design` y `dataviz`; revisa el resultado con capturas en ordenador y móvil.
 - Actualiza `UPDATED` en `build.py` con la fecha de cada cambio.
 - Publicado en https://d-arturo.github.io/turas-mor/ con GitHub Pages desde `main`.
+- Cada día tiene botones de ruta en Google Maps por tramos (máximo 3 paradas intermedias por enlace, límite del móvil). `build.py` también genera `kml/*.kml` para importar en Google My Maps; las coordenadas están en `COORDS`.

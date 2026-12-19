@@ -273,6 +273,51 @@ def stop_html(stop, cls):
     return "".join(parts)
 
 
+# Inicio y final de cada recorrido (búsqueda en Google Maps, etiqueta corta) y modo de viaje.
+ROUTE_ENDS = {
+    "d15": (("Edinburgh Airport", "Aeropuerto"), ("Fort William", "Fort William"), "driving"),
+    "d16": (("Fort William", "Fort William"), None, "driving"),
+    "A": (("Inverness", "Inverness"), None, "driving"),
+    "B": (("Inverness", "Inverness"), None, "driving"),
+    "d18": (None, None, "walking"),
+}
+
+SHORT = {"Devolución del coche en el aeropuerto": "Aeropuerto", "Inverness Castle Experience, Victorian Market y pubs": "castillo de Inverness",
+         "National Museum of Scotland, Real Mary King's Close o un tour de fantasmas": "Mary King's Close"}
+
+
+def short(name):
+    return SHORT.get(name, name.split(" (")[0].split(":")[0].split(" y ")[0])
+
+
+def legs(key, stops):
+    """Divide el recorrido en tramos con, como mucho, 3 paradas intermedias (límite de Google Maps en el móvil)."""
+    start, end, mode = ROUTE_ENDS[key]
+    pts = ([start] if start else []) + [(s[6], short(s[2])) for s in stops if s[6]] + ([end] if end else [])
+    dedup = [p for i, p in enumerate(pts) if i == 0 or p[0] != pts[i - 1][0]]
+    out, i = [], 0
+    while i < len(dedup) - 1:
+        j = min(i + 4, len(dedup) - 1)
+        seg = dedup[i:j + 1]
+        url = ("https://www.google.com/maps/dir/?api=1&travelmode=" + mode + "&origin=" + quote_plus(seg[0][0]) +
+               "&destination=" + quote_plus(seg[-1][0]))
+        if len(seg) > 2:
+            url += "&waypoints=" + quote_plus("|".join(p[0] for p in seg[1:-1]))
+        out.append((url, seg[0][1], seg[-1][1], len(seg) - 2))
+        i = j
+    return out
+
+
+def legs_html(key, stops, cls):
+    ls = legs(key, stops)
+    verb = "a pie" if ROUTE_ENDS[key][2] == "walking" else "en coche"
+    items = "".join(
+        f'<li><a class="leg" href="{escape(u)}" target="_blank" rel="noopener"><span class="leg-n">Tramo {n}</span> {escape(a)} → {escape(b)}'
+        f'<span class="leg-s">{k} parada{"s" if k != 1 else ""} intermedia{"s" if k != 1 else ""}</span></a></li>'
+        for n, (u, a, b, k) in enumerate(ls, 1))
+    return (f'<div class="legs {cls}"><p class="legs-t">Ruta {verb} en Google Maps, por tramos</p><ul>{items}</ul></div>')
+
+
 def day_html(d):
     out = [f'<section class="day {d["color"]}" id="{d["id"]}">',
            f'<header class="dayhead"><h2>{escape(d["date"])}</h2><p class="route">{escape(d["route"])}</p>',
@@ -284,8 +329,10 @@ def day_html(d):
     if "options" in d:
         for i, o in enumerate(d["options"]):
             out.append(f'<details class="option {o["color"]}"{" open" if i == 0 else ""}><summary>{escape(o["title"])}</summary>')
+            out.append(legs_html(o["key"], o["stops"], o["color"]))
             out.append('<ol class="stops">' + "".join(stop_html(s, o["color"]) for s in o["stops"]) + '</ol></details>')
     else:
+        out.append(legs_html(d["id"], d["stops"], d["color"]))
         out.append('<ol class="stops">' + "".join(stop_html(s, d["color"]) for s in d["stops"]) + '</ol>')
     if d.get("after"):
         out.append(f'<p class="after">{escape(d["after"])}</p>')
@@ -360,6 +407,14 @@ section>h2{font-size:28px;margin-bottom:12px}
 .option.d17b{--c:var(--d17b);--t:var(--tint-d17b)}
 .option summary{cursor:pointer;font-family:Literata,Georgia,serif;font-size:20px;font-weight:600;padding:10px 0;color:var(--c)}
 .after{color:var(--muted);margin-top:12px}
+.legs{margin:6px 0 10px;padding:12px 14px;border-radius:10px;background:var(--t)}
+.legs.d17b{--t:var(--tint-d17b)}
+.legs-t{margin:0 0 8px;font-weight:700;font-size:15px}
+.legs ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.leg{display:block;text-decoration:none;background:var(--card);border:1.5px solid var(--c);border-radius:8px;padding:8px 12px;font-size:15px;min-height:44px}
+.option.d17b .leg{border-color:var(--d17b)}
+.leg-n{font-weight:700;margin-right:4px}.leg-s{display:block;color:var(--muted);font-size:13px}
+.leg:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .check{list-style:none;padding:0;margin:0}
 .check li{border-top:1px solid var(--rule)}
 .check label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;cursor:pointer}
@@ -450,7 +505,64 @@ def build():
 """
 
 
+# ---------------------------------------------------------------- KML para Google My Maps
+# Coordenadas aproximadas (lat, lon) de cada parada, para importar en My Maps.
+COORDS = {
+    "The Kelpies (Falkirk)": (56.0196, -3.7553), "Loch Lubnaig y Falls of Leny": (56.2468, -4.2442),
+    "Falls of Dochart (Killin)": (56.4645, -4.3193), "Tyndrum": (56.4350, -4.7130),
+    "Loch Tulla y Rannoch Moor": (56.5413, -4.7739), "Buachaille Etive Mòr": (56.6600, -4.8840),
+    "Three Sisters": (56.6687, -4.9980), "Pueblo de Glencoe y Loch Leven": (56.6830, -5.1020),
+    "Old Inverlochy Castle (Fort William)": (56.8323, -5.0823), "Neptune's Staircase (Banavie)": (56.8462, -5.0866),
+    "Glenfinnan": (56.8719, -5.4365), "Commando Memorial (Spean Bridge)": (56.8946, -4.9363),
+    "Fort Augustus": (57.1450, -4.6810), "Castillo de Urquhart": (57.3241, -4.4419),
+    "Inverness con luz": (57.4660, -4.2330), "Inverness Castle Experience, Victorian Market y pubs": (57.4764, -4.2265),
+    "Clava Cairns": (57.4735, -4.0742), "Loch Morlich (Glenmore)": (57.1663, -3.7039),
+    "Queen's View (Loch Tummel)": (56.7168, -3.8566), "Pitlochry: presa y comida": (56.6990, -3.7402),
+    "Catedral de Dunkeld": (56.5655, -3.5887), "National Wallace Monument": (56.1388, -3.9180),
+    "Calton Hill": (55.9555, -3.1826), "Holyrood y Royal Mile": (55.9527, -3.1722),
+    "Dean Village y Water of Leith": (55.9525, -3.2180), "Grassmarket y Victoria Street": (55.9474, -3.1960),
+    "Castillo de Edimburgo": (55.9486, -3.1999), "Princes Street Gardens": (55.9505, -3.2010),
+    "National Museum of Scotland, Real Mary King's Close o un tour de fantasmas": (55.9500, -3.1905),
+}
+NIGHTS = [("Noche 14: aeropuerto de Edimburgo", 55.9500, -3.3725), ("Noche 15: Fort William", 56.8198, -5.1052),
+          ("Noche 16: Inverness", 57.4778, -4.2247), ("Noches 17 y 18: Edimburgo", 55.9533, -3.1883)]
+KML_COLORS = {"d15": "ffc96f2f", "d16": "ff2b60d0", "d17": "ff6a941c", "d17b": "ff7c45c4", "d18": "ff0a79a8"}  # aabbggrr
+
+
+def kml_doc(name, color, placemarks):
+    pms = "".join(
+        f"<Placemark><name>{escape(n)}</name><description>{escape(desc)}</description><styleUrl>#s</styleUrl>"
+        f"<Point><coordinates>{lon},{lat},0</coordinates></Point></Placemark>" for n, desc, lat, lon in placemarks)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document>'
+            f'<name>{escape(name)}</name><Style id="s"><IconStyle><color>{color}</color></IconStyle></Style>{pms}</Document></kml>\n')
+
+
+def write_kml():
+    import os
+    os.makedirs("kml", exist_ok=True)
+    files = []
+    for d in DAYS:
+        groups = [(d["id"], d["date"], d["color"], d["stops"])] if "stops" in d else \
+                 [(d["id"] + o["key"].lower(), f'{d["date"]}, opción {o["key"]}', o["color"], o["stops"]) for o in d["options"]]
+        for fid, title, color, stops in groups:
+            pms, n = [], 0
+            for s in stops:
+                if s[2] in COORDS:
+                    n += 1
+                    lat, lon = COORDS[s[2]]
+                    pms.append((f"{n}. {s[2]}", f"{s[0]}. {s[3] or s[4]}", lat, lon))
+            fname = f"kml/{fid}.kml"
+            with open(fname, "w", encoding="utf-8") as fh:
+                fh.write(kml_doc(title, KML_COLORS[color], pms))
+            files.append(fname)
+    with open("kml/noches.kml", "w", encoding="utf-8") as fh:
+        fh.write(kml_doc("Noches", "ff2b2016", [(n, "", la, lo) for n, la, lo in NIGHTS]))
+    files.append("kml/noches.kml")
+    return files
+
+
 if __name__ == "__main__":
     with open("index.html", "w", encoding="utf-8") as fh:
         fh.write(build())
     print("index.html generado")
+    print("KML:", ", ".join(write_kml()))
