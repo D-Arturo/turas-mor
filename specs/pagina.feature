@@ -28,11 +28,18 @@ Característica: Uso de la página
     Y vuelvo a cargar la página
     Entonces solo el primero sigue marcado
 
+  Escenario: Los preparativos se pueden desmarcar
+    Dado que abro los preparativos
+    Cuando marco el primero
+    Y lo desmarco
+    Y vuelvo a cargar la página
+    Entonces no hay ninguno marcado
+
   Escenario: Ver una parada en el mapa
-    Dado que abro el enlace al día 15
-    Cuando pulso el número de la primera parada
-    Entonces el mapa va a esa parada y muestra su ficha
-    Y el mapa tiene todas las paradas del viaje
+    Dado que abro la página
+    Entonces el mapa tiene todas las paradas del viaje
+    Y al pulsar el número de cualquier parada, el mapa va a ella
+    Y muestra solo su ficha, con el nombre, la hora y el enlace a Google Maps
 
   Escenario: Sin cobertura para cargar el mapa
     Dado que el mapa no se puede cargar
