@@ -256,6 +256,13 @@ def _():
     assert "line-dasharray" not in build.JS, "El trazo discontinuo ya marca las paradas opcionales"
 
 
+@then("el programa del mapa tiene una versión exacta")
+def _():
+    versions = re.findall(r"maplibre-gl@([^/]+)/", html())
+    assert len(versions) == 2 and len(set(versions)) == 1, f"El programa y los estilos de MapLibre deben ir a la misma versión: {versions}"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", versions[0]), f"«{versions[0]}» no es una versión exacta: la página cambiaría sin pasar los tests"
+
+
 @then("el mapa es de OpenFreeMap")
 def _():
     assert "https://tiles.openfreemap.org/styles/" in html()

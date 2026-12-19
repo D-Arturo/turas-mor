@@ -22,6 +22,10 @@ Característica: Mapa del viaje
     Dada la página
     Entonces las líneas del recorrido son continuas
 
+  Escenario: El mapa solo cambia cuando lo decidimos
+    Dada la página
+    Entonces el programa del mapa tiene una versión exacta
+
   Escenario: El mapa no depende de una clave de Google
     Dada la página
     Entonces el mapa es de OpenFreeMap
