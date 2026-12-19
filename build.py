@@ -9,6 +9,7 @@ from html import escape
 from urllib.parse import quote_plus
 
 UPDATED = "19 de diciembre de 2026"
+CAR_PICKUP = "9:00"  # recogida del coche el día 15 en el aeropuerto
 
 AIRPORT = ("Aeropuerto de Edimburgo", 55.9500, -3.3725)
 NIGHTS = [
@@ -32,26 +33,26 @@ DAYS = [
         "intro": "Por los Trossachs y la A82 a través de Rannoch Moor, la entrada más espectacular a Glencoe.",
         "start": ("Edinburgh Airport", "Aeropuerto", (55.9500, -3.3725)), "end": ("Fort William", "Fort William", (56.8198, -5.1052)),
         "stops": [
-            ("8:00", "Salida del aeropuerto", "Recogida del coche y salida hacia el oeste por la M9.",
-             "Saliendo antes del amanecer se llega a los Kelpies con la primera luz.", "Aún de noche; tramo de autopista", None, None),
-            ("8:30–9:15", "The Kelpies (Falkirk)", "Dos cabezas de caballo de acero de 30 m junto al canal, homenaje a los caballos que tiraban de las barcazas.",
-             "Son de las mayores esculturas de caballos del mundo y, al amanecer, con el cielo detrás, dan una de las mejores fotos del viaje.", "30 min desde el aeropuerto; acceso libre", "The Kelpies, Falkirk", (56.0196, -3.7553)),
-            ("10:15–10:45", "Loch Lubnaig y Falls of Leny", "Lago estrecho entre montañas boscosas y rápidos junto a la carretera, ya dentro del parque nacional de Loch Lomond y los Trossachs.",
+            (CAR_PICKUP, "Recogida del coche en el aeropuerto", "Papeleo de la agencia y salida hacia el oeste por la M9 hacia las 9:30.",
+             "A esa hora ya hay luz, así que el día empieza directamente en los Kelpies, a 30 min.", "Contad media hora para el mostrador y revisar el coche", None, None),
+            ("10:00–10:30", "The Kelpies (Falkirk)", "Dos cabezas de caballo de acero de 30 m junto al canal, homenaje a los caballos que tiraban de las barcazas.",
+             "Son de las mayores esculturas de caballos del mundo y, con el cielo de la mañana detrás, dan una de las mejores fotos del viaje.", "Acceso libre; con media hora basta para verlos de cerca", "The Kelpies, Falkirk", (56.0196, -3.7553)),
+            ("11:20–11:40", "Loch Lubnaig y Falls of Leny", "Lago estrecho entre montañas boscosas y rápidos junto a la carretera, ya dentro del parque nacional de Loch Lomond y los Trossachs.",
              "Es el primer paisaje de Highlands del día y está en la misma carretera, sin desvíos.", "Paradas cortas pasado Callander", "Falls of Leny, Callander", (56.2468, -4.2442)),
-            ("11:00–11:30", "Falls of Dochart (Killin)", "Rápidos que forma el río Dochart en mitad del pueblo, vistos desde un puente de piedra.",
+            ("12:05–12:25", "Falls of Dochart (Killin)", "Rápidos que forma el río Dochart en mitad del pueblo, vistos desde un puente de piedra.",
              "Es una cascada que se ve sin caminar y en invierno baja con mucha agua.", "Desvío de ~10 min", "Falls of Dochart, Killin", (56.4645, -4.3193)),
-            ("12:00–12:45", "Tyndrum", "Pueblo pequeño en el cruce de las carreteras hacia Glencoe y Oban.",
+            ("12:55–13:40", "Tyndrum", "Pueblo pequeño en el cruce de las carreteras hacia Glencoe y Oban.",
              "Es el último lugar cómodo para comer y repostar antes de Glencoe.", "Comida y gasolina", "Tyndrum", (56.4350, -4.7130)),
-            ("13:00–13:30", "Loch Tulla y Rannoch Moor", "Lago con pinos al pie de las montañas del Black Mount y, después, una meseta de turberas y lagunas sin árboles.",
+            ("13:55–14:15", "Loch Tulla y Rannoch Moor", "Lago con pinos al pie de las montañas del Black Mount y, después, una meseta de turberas y lagunas sin árboles.",
              "Es uno de los paisajes más salvajes de Gran Bretaña y se ve desde la propia carretera.", "Miradores junto a la A82", "Loch Tulla Viewpoint", (56.5413, -4.7739)),
-            ("13:45–14:15", "Buachaille Etive Mòr", "Montaña en forma de pirámide (1.022 m) que vigila la entrada a Glen Coe, con una casa blanca solitaria al pie.",
+            ("14:35–14:55", "Buachaille Etive Mòr", "Montaña en forma de pirámide (1.022 m) que vigila la entrada a Glen Coe, con una casa blanca solitaria al pie.",
              "Es la imagen más famosa de Glencoe, y con nieve impresiona aún más.", "Aparcamiento junto a la A82", "Buachaille Etive Mor, Glencoe", (56.6600, -4.8840)),
-            ("14:30–15:00", "Three Sisters", "Tres crestas paralelas que caen sobre el fondo del valle de Glen Coe.",
+            ("15:05–15:30", "Three Sisters", "Tres crestas paralelas que caen sobre el fondo del valle de Glen Coe.",
              "Desde este mirador se entiende la escala del valle: es la vista clásica de Glencoe.", "Aparcamiento grande junto a la A82", "Three Sisters Viewpoint, Glencoe", (56.6687, -4.9980)),
-            ("15:15–15:50", "Pueblo de Glencoe y Loch Leven", "Casas junto al lago donde el valle se abre hacia el mar; aquí ocurrió la masacre de Glencoe de 1692.",
-             "Cierra la visita al valle con su historia y con la luz baja de la tarde sobre el agua.", "Miradores junto al lago, en coche", "Glencoe village", (56.6830, -5.1020)),
-            ("16:15", "Old Inverlochy Castle (Fort William)", "Ruinas de un castillo cuadrado del siglo XIII con torres en las esquinas, junto al río Lochy y con el Ben Nevis detrás.",
-             "Está de camino al alojamiento y a la puesta de sol tiene muy buena luz.", "Solo por fuera: el interior está cerrado mientras inspeccionan los muros. 25 min desde Glencoe", "Old Inverlochy Castle, Fort William", (56.8323, -5.0823)),
+            ("15:40–16:10", "Pueblo de Glencoe y Loch Leven", "Casas junto al lago donde el valle se abre hacia el mar; aquí ocurrió la masacre de Glencoe de 1692.",
+             "Cierra la visita al valle con su historia y con la última luz de la tarde sobre el agua.", "Miradores junto al lago, en coche", "Glencoe village", (56.6830, -5.1020)),
+            ("16:35", "Old Inverlochy Castle (Fort William)", "Ruinas de un castillo cuadrado del siglo XIII con torres en las esquinas, junto al río Lochy y con el Ben Nevis detrás.",
+             "Está de camino al alojamiento y se llega con el último crepúsculo, con el Ben Nevis recortado detrás.", "Solo por fuera: el interior está cerrado mientras inspeccionan los muros. Si ya es de noche, se ve al pasar el día 16 camino de Spean Bridge", "Old Inverlochy Castle, Fort William", (56.8323, -5.0823)),
         ],
         "after": "El centro de visitantes de Glencoe tiene horario de invierno reducido: si os interesa, confirmadlo antes; lo esencial es el paisaje.",
     },
@@ -139,7 +140,7 @@ OPTIONAL = {
 
 # Qué recortar primero en cada día de coche.
 CUT = {
-    "d15": "Saltad primero Falls of Dochart (os ahorráis el desvío) y después Loch Lubnaig y Old Inverlochy. Rannoch Moor, el Buachaille, Three Sisters y Glencoe son el motivo del día.",
+    "d15": "Con la recogida a las 9:00 el día va justo de luz. Saltad primero Falls of Dochart (os ahorráis el desvío) y después Loch Lubnaig; Old Inverlochy se puede ver el día 16 al pasar. Rannoch Moor, el Buachaille, Three Sisters y Glencoe son el motivo del día.",
     "d16": "No entréis en Urquhart: el castillo se ve desde la carretera y se puede comer en Drumnadrochit, a 3 km. Neptune's Staircase y el Commando Memorial también se pueden saltar.",
     "d17": "Saltad Loch Morlich (unos 30 min de desvío) y la visita a la catedral de Dunkeld. Clava Cairns y el Wallace Monument son el plan del día.",
 }
@@ -595,7 +596,7 @@ def build():
 <ul class="overview">{overview}</ul>
 <dl class="keyfacts">
 <div><dt>Luz</dt><dd>Amanece hacia las 8:40 y anochece hacia las 16:10. Lo de fuera va primero; las visitas a cubierto, al final del día.</dd></div>
-<div><dt>Coche</dt><dd>Se recoge el 15 por la mañana en el aeropuerto y se devuelve allí el 17. El 18 todo es a pie.</dd></div>
+<div><dt>Coche</dt><dd>Se recoge el 15 a las {CAR_PICKUP} en el aeropuerto y se devuelve allí el 17. El 18 todo es a pie.</dd></div>
 <div><dt>Tren de Harry Potter</dt><dd>El Jacobite no funciona en enero; su temporada 2027 va del 5 de abril al 29 de octubre. Los trenes regulares de ScotRail sí cruzan el viaducto de Glenfinnan.</dd></div>
 </dl>
 </section>

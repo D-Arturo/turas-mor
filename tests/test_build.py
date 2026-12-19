@@ -64,6 +64,15 @@ def test_horas_en_orden(d):
         assert cur >= prev, f'{d["id"]}: «{name}» empieza antes que «{prev_name}», la parada anterior'
 
 
+def test_dia_15_empieza_con_la_recogida_del_coche():
+    d15 = next(d for d in build.DAYS if d["id"] == "d15")
+    pickup = first_minutes(build.CAR_PICKUP)
+    first = d15["stops"][0]
+    assert first[0] == build.CAR_PICKUP, f'd15: la primera parada debe ser la recogida del coche a las {build.CAR_PICKUP}, no «{first[0]}»'
+    for s in d15["stops"][1:]:
+        assert first_minutes(s[0]) > pickup, f'd15: «{s[1]}» ({s[0]}) es antes de recoger el coche ({build.CAR_PICKUP})'
+
+
 def test_paradas_opcionales_existen():
     names = {s[1] for d in build.DAYS for s in d["stops"]}
     missing = build.OPTIONAL - names
