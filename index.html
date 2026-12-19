@@ -4,264 +4,346 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Turas mòr · Escocia, enero 2027</title>
+<title>Turas mòr: Escocia, enero 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Literata:opsz,wght@7..72,600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet">
 <style>
-:root{--paper:#f5f7f6;--card:#ffffff;--ink:#16202b;--muted:#566370;--rule:#dfe5e8;--sea:#d4e5ef;--sea-line:#9fbfd3;--land:#ffffff;
---d15:#2f6fc9;--d16:#d0602b;--d17:#1c946a;--d17b:#c4457c;--d18:#a8790a;--tint-d15:#e3edfb;--tint-d16:#fbe9df;--tint-d17:#ddf2e8;--tint-d17b:#f9e1eb;--tint-d18:#f6edd3}
-@media (prefers-color-scheme:dark){:root{--paper:#11171d;--card:#18212a;--ink:#e8edf1;--muted:#9fadba;--rule:#2a3540;--sea:#1d3446;--sea-line:#35556c;--land:#141c23;
---d15:#6c9ff0;--d16:#ef8a57;--d17:#4cc596;--d17b:#ea7aa9;--d18:#d9ac3f;--tint-d15:#1d2d45;--tint-d16:#3a271c;--tint-d17:#17342a;--tint-d17b:#3a1f2c;--tint-d18:#352b12}}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
-h1,h2,h3,h4{font-family:Literata,Georgia,serif;line-height:1.2;margin:0}
+:root{
+  --paper:#f3f4f2;--panel:#ffffff;--ink:#1a2229;--muted:#5a6570;--rule:#e1e5e3;--soft:#eef1ef;
+  --d15:#257de0;--d16:#f47230;--d17:#00a888;--d18:#e24d8b;
+  --hdr:64px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#141516;--panel:#1c1e20;--ink:#ecefee;--muted:#a3acb3;--rule:#2d3134;--soft:#24272a;
+  --d15:#338ced;--d16:#e76624;--d17:#00a888;--d18:#e24d8b;color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--hdr) + 12px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Literata,Georgia,serif;margin:0;line-height:1.2}
 a{color:inherit}
-.wrap{max-width:860px;margin:0 auto;padding:0 18px}
-.top{padding-top:40px;padding-bottom:20px}
-.top h1{font-size:clamp(44px,9vw,76px);font-weight:600;letter-spacing:-.01em}
-.top .sub{font-size:20px;margin:8px 0 4px}
-.top .gloss{color:var(--muted);margin:0}
-nav.days{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}
-nav.days .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
-nav.days a{flex:none;text-decoration:none;padding:6px 12px;border-radius:999px;border:1.5px solid var(--rule);font-size:15px;white-space:nowrap}
-nav.days a.d15{border-color:var(--d15)}nav.days a.d16{border-color:var(--d16)}nav.days a.d17{border-color:var(--d17)}nav.days a.d18{border-color:var(--d18)}
-nav.days a:focus-visible,.go:focus-visible,summary:focus-visible,.check input:focus-visible{outline:3px solid var(--d15);outline-offset:2px}
-section{padding:28px 0}
-section>h2{font-size:28px;margin-bottom:12px}
-.map{width:100%;height:auto;display:block}
-.land{fill:var(--land)}.frame{fill:none;stroke:var(--rule)}
-.sea polygon{fill:var(--sea);stroke:var(--sea-line);stroke-width:1;stroke-linejoin:round}
-.loch{stroke:var(--sea);stroke-linecap:round}
-.route path{fill:none;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}.route .dash{stroke-dasharray:6 5}
-.route.d15 path{stroke:var(--d15)}.route.d16 path{stroke:var(--d16)}.route.d17 path{stroke:var(--d17)}.route.d17b path{stroke:var(--d17b)}
-.tram{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 4}
-.pass{fill:var(--muted)}.peak{fill:var(--muted)}
-.night{fill:var(--card);stroke:var(--ink);stroke-width:2.5}
-.tower{fill:var(--ink)}
-.mk circle{fill:var(--card);stroke-width:2.5}.mk text{font:700 11px "Atkinson Hyperlegible",sans-serif;text-anchor:middle;fill:var(--ink)}
-.mk.d15 circle{stroke:var(--d15)}.mk.d16 circle{stroke:var(--d16)}.mk.d17 circle{stroke:var(--d17)}.mk.d17b circle{stroke:var(--d17b)}
-.lb{font:13px "Atkinson Hyperlegible",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
-.lb.strong{font-weight:700}.lb.s,.lb.geo-s{font-size:11.5px;fill:var(--muted)}.lb.geo{font-size:11.5px;font-style:italic;fill:var(--muted);stroke:none}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;padding:0;margin:12px 0 0;font-size:15px;color:var(--muted)}
-.legend li{display:flex;align-items:center;gap:8px}
-.sw{display:inline-block;width:26px;height:4px;border-radius:2px}.sw.d15{background:var(--d15)}.sw.d16{background:var(--d16)}.sw.d17{background:var(--d17)}.sw.d17b{background:var(--d17b)}
-.sw.ring{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ink);background:var(--card)}
-.overview{width:100%;border-collapse:collapse;margin-top:18px;font-size:16px}
-.overview th,.overview td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
-.overview th{font-weight:700;color:var(--muted);font-size:14px}
-.overview td:first-child{border-left:5px solid;padding-left:10px;white-space:nowrap}
-.overview tr.d15 td:first-child{border-color:var(--d15)}.overview tr.d16 td:first-child{border-color:var(--d16)}.overview tr.d17 td:first-child{border-color:var(--d17)}.overview tr.d18 td:first-child{border-color:var(--d18)}
-.overview a{text-decoration:none;font-weight:700}
-.notes-block{margin-top:18px;padding:14px 16px;background:var(--card);border-radius:10px;border:1px solid var(--rule)}
-.notes-block p{margin:0 0 6px}.notes-block p:last-child{margin:0}
-.day .dayhead{border-left:6px solid var(--c);padding:4px 0 4px 14px;margin-bottom:12px}
-.day.d15{--c:var(--d15);--t:var(--tint-d15)}.day.d16{--c:var(--d16);--t:var(--tint-d16)}.day.d17{--c:var(--d17);--t:var(--tint-d17)}.day.d18{--c:var(--d18);--t:var(--tint-d18)}
-.day h2{font-size:32px}.route{margin:2px 0 8px;color:var(--muted);font-size:17px}
-.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;font-size:15px}.facts div{display:flex;gap:6px}.facts dt{font-weight:700}.facts dd{margin:0}
-.intro{max-width:68ch}
-.stops{list-style:none;padding:0;margin:8px 0 0}
-.stop{display:grid;grid-template-columns:108px 28px 1fr;gap:0 10px;padding:14px 0;border-top:1px solid var(--rule)}
-.when{font-weight:700;font-size:15px;padding-top:3px;font-variant-numeric:tabular-nums}
-.num{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--c);display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--card)}
-.num.d17b{border-color:var(--d17b)}.num.none{border:0;background:none}
-.num.none::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--rule)}
-.stop h4{font-size:19px;font-weight:600;margin:2px 0 4px}
-.desc{margin:0 0 6px}.why{margin:0 0 6px}.why span{font-weight:700}
-.notes{margin:0 0 8px;color:var(--muted);font-size:15px}.notes strong{color:var(--ink)}
-.go{display:inline-block;font-size:15px;font-weight:700;text-decoration:none;padding:7px 12px;border-radius:8px;background:var(--t);color:var(--ink);min-height:40px}
-.option{margin-top:14px;border:1px solid var(--rule);border-radius:10px;background:var(--card);padding:4px 14px}
-.option.d17b{--c:var(--d17b);--t:var(--tint-d17b)}
-.option summary{cursor:pointer;font-family:Literata,Georgia,serif;font-size:20px;font-weight:600;padding:10px 0;color:var(--c)}
-.after{color:var(--muted);margin-top:12px}
-.legs{margin:6px 0 10px;padding:12px 14px;border-radius:10px;background:var(--t)}
-.legs.d17b{--t:var(--tint-d17b)}
-.legs-t{margin:0 0 8px;font-weight:700;font-size:15px}
-.legs ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.leg{display:block;text-decoration:none;background:var(--card);border:1.5px solid var(--c);border-radius:8px;padding:8px 12px;font-size:15px;min-height:44px}
-.option.d17b .leg{border-color:var(--d17b)}
-.leg-n{font-weight:700;margin-right:4px}.leg-s{display:block;color:var(--muted);font-size:13px}
-.leg:focus-visible{outline:3px solid var(--c);outline-offset:2px}
-.check{list-style:none;padding:0;margin:0}
+:focus-visible{outline:3px solid var(--d15);outline-offset:2px}
+
+/* barra superior */
+.bar{position:sticky;top:0;z-index:20;height:var(--hdr);display:flex;align-items:center;gap:28px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:baseline;gap:14px;flex:none}
+.brand h1{font-size:28px;font-weight:600;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--muted);font-size:15px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:15px;color:var(--muted);font-weight:700;min-height:40px}
+.tab:hover{background:var(--soft);color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--soft);color:var(--ink);box-shadow:inset 0 -3px 0 var(--c,var(--ink))}
+.tab .sw{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tab.d15{--c:var(--d15)}.tab.d16{--c:var(--d16)}.tab.d17{--c:var(--d17)}.tab.d18{--c:var(--d18)}
+
+/* disposición: mapa fijo a la izquierda, contenido a la derecha */
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(460px,600px)}
+.mapcol{position:sticky;top:var(--hdr);height:calc(100dvh - var(--hdr));border-right:1px solid var(--rule)}
+#map{position:absolute;inset:0;background:var(--soft)}
+.map-msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+.map-msg[hidden]{display:none}
+.legend{position:absolute;left:12px;bottom:12px;z-index:2;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:13px;max-width:290px;box-shadow:0 1px 3px rgb(0 0 0 / .08)}
+.legend ul{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:4px 12px}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend .ln{width:18px;height:4px;border-radius:2px;background:var(--c)}
+.legend .ring{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--ink);background:var(--panel)}
+.legend p{margin:0;color:var(--muted)}
+.panels{background:var(--panel);min-height:calc(100dvh - var(--hdr))}
+.panel{padding:28px 32px 40px}
+.js .panel{display:none}.js .panel.on{display:block}
+
+/* marcadores del mapa */
+.mk{width:26px;height:26px;border-radius:50%;border:3px solid var(--c);background:#fff;color:#1a2229;font:700 12px "Atkinson Hyperlegible",system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 1px 3px rgb(0 0 0 / .25);transition:opacity .2s}
+.mk.dim{opacity:.28}
+.mk-night{width:18px;height:18px;border:3px solid #1a2229;background:#fff;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.maplibregl-popup-content{font:14px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;color:#1a2229;padding:10px 12px;border-radius:8px}
+.maplibregl-popup-content b{display:block;font-size:15px}
+.maplibregl-popup-content a{display:inline-block;margin-top:4px;font-weight:700}
+
+/* resumen */
+.intro-big{font-family:Literata,Georgia,serif;font-size:22px;line-height:1.4;margin:0 0 20px;max-width:34ch}
+.overview{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:8px}
+.overview a{display:grid;grid-template-columns:64px 1fr;gap:2px 14px;text-decoration:none;padding:12px 14px;border-radius:10px;border:1px solid var(--rule);border-left:6px solid var(--c)}
+.overview a:hover{background:var(--soft)}
+.overview .o-day{grid-row:1/3;font-weight:700;font-size:15px;padding-top:1px}
+.overview .o-route{font-weight:700}
+.overview .o-meta{color:var(--muted);font-size:14px}
+.overview .d15{--c:var(--d15)}.overview .d16{--c:var(--d16)}.overview .d17{--c:var(--d17)}.overview .d18{--c:var(--d18)}
+.keyfacts{display:grid;gap:12px;margin:0}
+.keyfacts div{padding:12px 14px;background:var(--soft);border-radius:10px}
+.keyfacts dt{font-weight:700}.keyfacts dd{margin:2px 0 0;color:var(--ink)}
+
+/* día */
+.day.d15{--c:var(--d15)}.day.d16{--c:var(--d16)}.day.d17{--c:var(--d17)}.day.d18{--c:var(--d18)}
+.day-head{margin-bottom:14px}
+.day-head h2{font-size:40px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.day-head h2::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.day-route{margin:4px 0 12px;color:var(--muted);font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.facts div{display:flex;gap:6px;padding:6px 10px;border-radius:8px;background:var(--soft);font-size:14px}
+.facts dt{font-weight:700}.facts dd{margin:0}
+.lead{margin:0 0 16px;max-width:62ch}
+.legs{margin:0 0 22px}
+.legs-t{font-family:inherit;font-size:14px;font-weight:700;color:var(--muted);margin:0 0 8px}
+.legs ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.leg{display:flex;flex-direction:column;height:100%;text-decoration:none;padding:9px 12px;border-radius:10px;border:1.5px solid var(--c);background:var(--panel);min-height:44px}
+.leg:hover{background:var(--soft)}
+.leg-n{font-weight:700;font-size:13px;color:var(--c)}
+.leg-r{font-weight:700;font-size:15px}
+.leg-s{color:var(--muted);font-size:13px}
+@media (prefers-color-scheme:dark){.leg-n{color:var(--ink)}}
+
+/* línea de tiempo */
+.timeline{list-style:none;margin:0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:2px;background:var(--c);opacity:.35}
+.stop{display:grid;grid-template-columns:32px 1fr;gap:14px;padding:0 0 22px;position:relative}
+.badge{width:32px;height:32px;border-radius:50%;border:3px solid var(--c);background:var(--panel);color:var(--ink);font:700 14px "Atkinson Hyperlegible",system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;position:relative;z-index:1}
+.badge:hover{background:var(--c);color:#fff}
+.badge-off{width:14px;height:14px;margin:9px;border-width:2px;cursor:default}
+.stop-time{margin:4px 0 2px;font-weight:700;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stop h3{font-size:19px;font-weight:600;margin:0 0 4px}
+.stop.minor h3{font-size:17px}
+.desc,.why{margin:0 0 6px}
+.why b{font-weight:700}
+.notes{margin:0 0 8px;color:var(--muted);font-size:14px}
+.notes strong{color:var(--ink)}
+.gm{font-size:14px;font-weight:700;color:var(--ink);text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:3px}
+.after{margin:4px 0 0 46px;color:var(--muted);font-size:15px}
+
+/* preparativos */
+.panel h2.sec{font-size:30px;font-weight:600;margin:0 0 6px}
+.panel .sub{color:var(--muted);margin:0 0 14px}
+.check{list-style:none;margin:0 0 32px;padding:0}
 .check li{border-top:1px solid var(--rule)}
-.check label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;cursor:pointer}
-.check input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--d17)}
-.check .when-tag{color:var(--muted);font-size:14px;display:block}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;cursor:pointer}
+.check input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--d17)}
+.check small{display:block;color:var(--muted);font-size:13px}
 .check input:checked+span{text-decoration:line-through;color:var(--muted)}
-.tips dt{font-weight:700;margin-top:12px}.tips dd{margin:2px 0 0}
-.sources{font-size:15px;color:var(--muted);padding-left:20px}.sources li{margin:4px 0}
-footer{padding:28px 0 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--rule)}
-@media (max-width:560px){.stop{grid-template-columns:28px 1fr}.when{grid-column:2;padding:0}.num{grid-row:1/3}.stop .body{grid-column:2}
-.overview .hide-s{display:none}}
+.tips{display:grid;gap:10px;margin:0 0 32px}
+.tips div{padding:12px 14px;background:var(--soft);border-radius:10px}
+.tips dt{font-weight:700}.tips dd{margin:2px 0 0}
+.sources{margin:0;padding-left:18px;color:var(--muted);font-size:14px}.sources li{margin:3px 0}
+.foot{padding:20px 32px 32px;color:var(--muted);font-size:13px;border-top:1px solid var(--rule)}
+
+/* móvil y tableta */
+@media (max-width:980px){
+  html{scroll-padding-top:64px}
+  /* la cabecera se pega con top negativo: el título se va al hacer scroll y las pestañas se quedan */
+  .bar{position:sticky;top:-78px;height:auto;display:block;padding:14px 16px 0}
+  .brand{flex-direction:column;align-items:flex-start;gap:2px;height:64px}
+  .brand h1{font-size:30px}
+  .tabs{margin:0 -16px;padding:6px 12px;border-top:1px solid var(--rule)}
+  .panels{min-height:0}
+  .app{display:block}
+  .mapcol{position:relative;top:auto;height:52vh;min-height:320px;border-right:0;border-bottom:1px solid var(--rule)}
+  .legend{left:8px;bottom:28px;right:auto;max-width:calc(100% - 16px);padding:6px 10px}
+  .legend ul{margin:0}
+  .legend p{display:none}
+  .mapcol{overflow:hidden}
+  .panel{padding:22px 16px 32px}
+  .day-head h2{font-size:32px}
+  .foot{padding:18px 16px 28px}
+}
+@media (prefers-reduced-motion:reduce){.mk{transition:none}}
 </style>
 </head>
 <body>
-<header class="top wrap">
-<h1>Turas mòr</h1>
-<p class="sub">Escocia en coche, del 14 al 19 de enero de 2027</p>
-<p class="gloss">«Turas mòr» significa «gran viaje» en gaélico escocés.</p>
+<header class="bar">
+<div class="brand"><h1 title="«Gran viaje» en gaélico escocés">Turas mòr</h1><p>Escocia en coche, del 14 al 19 de enero de 2027</p></div>
+<nav class="tabs" role="tablist" aria-label="Secciones"><a class="tab" role="tab" href="#resumen" data-tab="resumen">Resumen</a><a class="tab d15" role="tab" href="#d15" data-tab="d15"><span class="sw" aria-hidden="true"></span>Vie 15</a><a class="tab d16" role="tab" href="#d16" data-tab="d16"><span class="sw" aria-hidden="true"></span>Sáb 16</a><a class="tab d17" role="tab" href="#d17" data-tab="d17"><span class="sw" aria-hidden="true"></span>Dom 17</a><a class="tab d18" role="tab" href="#d18" data-tab="d18"><span class="sw" aria-hidden="true"></span>Lun 18</a><a class="tab" role="tab" href="#preparativos" data-tab="preparativos">Preparativos</a></nav>
 </header>
-<nav class="days" aria-label="Días"><div class="wrap">
-<a href="#ruta">Ruta</a><a class="d15" href="#d15">Vie 15</a><a class="d16" href="#d16">Sáb 16</a><a class="d17" href="#d17">Dom 17</a><a class="d18" href="#d18">Lun 18</a><a href="#antes">Antes de viajar</a>
-</div></nav>
-<main class="wrap">
-<section id="ruta">
-<h2>La ruta</h2>
-<p class="intro">Un bucle de unos 640 km: tres días de coche por las Highlands y uno a pie en Edimburgo. Llegamos el 14 por la noche y volamos el 19 temprano. Los números del mapa siguen el orden de las paradas de cada día.</p>
-<svg class="map" viewBox="8 66 744 786" role="img" aria-label="Mapa de la ruta: tres días de coche por las Highlands y un día a pie en Edimburgo">
-<defs><clipPath id="clip"><rect x="8" y="66" width="744" height="786" rx="12"/></clipPath></defs>
-<g clip-path="url(#clip)"><rect x="8" y="66" width="744" height="786" class="land"/>
-<g class="sea"><polygon points="427.8,717.2 442.5,732.4 446.6,747.6 467.5,751.4 509.3,762.8 530.2,766.6 557.4,766.6 582.5,778.0 622.2,755.2 651.5,736.2 693.3,759.0 739.2,816.0 843.8,873.0 843.8,303.0 758.1,394.2 703.7,489.2 680.7,546.2 653.6,569.0 620.1,580.4 599.2,584.2 580.4,588.0 530.2,607.0 505.2,610.8 519.8,618.4 542.8,626.0 582.5,603.2 618.0,591.8 634.8,607.0 636.8,629.8 680.7,652.6 630.6,686.8 592.9,686.8 559.5,717.2 544.9,736.2 530.2,740.0 503.1,747.6 461.3,736.2 442.5,728.6 425.8,713.4"/><polygon points="289.9,196.6 321.2,200.4 338.0,198.5 363.1,177.6 383.9,158.6 411.1,154.8 457.1,132.0 490.5,113.0 534.4,105.4 613.9,82.6 613.9,18.0 373.5,18.0 377.7,120.6 356.8,158.6 333.8,189.0 289.9,190.9"/><polygon points="154.1,443.6 147.8,455.0 129.0,489.2 133.1,500.6 108.1,523.4 95.5,550.0 80.9,588.0 74.6,603.2 45.4,645.0 28.6,759.0 18.2,873.0 -75.9,873.0 -75.9,341.0 -2.7,379.0 45.4,561.4 53.7,561.4 74.6,531.0 87.2,523.4 122.7,485.4 143.6,455.0 149.9,441.7"/></g>
-<line class="loch" x1="241.8" y1="322.0" x2="321.2" y2="211.8" stroke-width="9"/>
-<line class="loch" x1="237.6" y1="652.6" x2="262.7" y2="747.6" stroke-width="7"/>
-<line class="loch" x1="411.1" y1="488.4" x2="358.9" y2="496.8" stroke-width="7"/>
-<line class="loch" x1="439.3" y1="315.2" x2="451.9" y2="317.1" stroke-width="7"/>
-<text class="lb geo" x="744" y="712" text-anchor="end">Mar del Norte</text>
-<text class="lb geo" x="298" y="306" text-anchor="start">Lago Ness</text>
-<text class="lb geo" x="244" y="716" text-anchor="end">Loch Lomond</text>
-<text class="lb geo" x="470" y="392" text-anchor="start">Cairngorms</text>
-<path class="peak" d="M174.1 449.1l6 10h-12z"/><text class="lb geo-s" x="184.1" y="460.1" text-anchor="start">Ben Nevis</text>
-<path class="tram" d="M515.6 778.0L553.2 778.0"/>
-<g class="route d15"><path d="M515.6 778.0L436.2 751.4L331.7 648.8L317.1 580.4L235.6 591.8L223.0 561.4L195.8 512.0L154.1 500.6L152.0 447.4"/></g>
-<g class="route d16"><path class="dash" d="M152.0 447.4L83.0 428.4"/><path d="M152.0 447.4L189.6 417.0L241.8 325.8L292.0 257.4L338.0 196.6"/></g>
-<g class="route d17"><path class="dash" d="M419.5 306.8L446.6 315.5"/><path d="M338.0 196.6L369.3 200.4L419.5 306.8L413.8 486.9L440.4 493.0L469.6 546.2L503.1 607.0L515.6 778.0"/></g>
-<g class="route d17b"><path d="M503.1 607.0L400.7 705.8L515.6 778.0"/></g>
-<circle class="pass" cx="419.5" cy="306.8" r="3.5"/>
-<circle class="pass" cx="503.1" cy="607.0" r="3.5"/>
-<circle class="night" cx="515.6" cy="778.0" r="11"/>
-<circle class="night" cx="152.0" cy="447.4" r="11"/>
-<circle class="night" cx="338.0" cy="196.6" r="11"/>
-<circle class="night" cx="553.2" cy="778.0" r="11"/>
-<path class="tower" d="M146.0 451.4v-8h2.4v2h2.4v-2h2.4v2h2.4v-2h2.4v8z"/>
-<path class="tower" d="M547.2 782.0v-8h2.4v2h2.4v-2h2.4v2h2.4v-2h2.4v8z"/>
-<path class="tower" d="M264.0 262.0v-8h2.4v2h2.4v-2h2.4v2h2.4v-2h2.4v8z"/>
-<g class="mk d15"><circle cx="436.2" cy="751.4" r="10"/><text x="436.2" y="755.2">1</text></g>
-<g class="mk d15"><circle cx="331.7" cy="648.8" r="10"/><text x="331.7" y="652.6">2</text></g>
-<g class="mk d15"><circle cx="317.1" cy="580.4" r="10"/><text x="317.1" y="584.2">3</text></g>
-<g class="mk d15"><circle cx="235.6" cy="591.8" r="10"/><text x="235.6" y="595.6">4</text></g>
-<g class="mk d15"><circle cx="223.0" cy="561.4" r="10"/><text x="223.0" y="565.2">5</text></g>
-<g class="mk d15"><circle cx="195.8" cy="512.0" r="10"/><text x="195.8" y="515.8">6</text></g>
-<g class="mk d15"><circle cx="154.1" cy="500.6" r="10"/><text x="154.1" y="504.4">7</text></g>
-<g class="mk d16"><circle cx="83.0" cy="428.4" r="10"/><text x="83.0" y="432.2">1</text></g>
-<g class="mk d16"><circle cx="189.6" cy="417.0" r="10"/><text x="189.6" y="420.8">2</text></g>
-<g class="mk d16"><circle cx="241.8" cy="325.8" r="10"/><text x="241.8" y="329.6">3</text></g>
-<g class="mk d16"><circle cx="292.0" cy="257.4" r="10"/><text x="292.0" y="261.2">4</text></g>
-<g class="mk d17"><circle cx="369.3" cy="200.4" r="10"/><text x="369.3" y="204.2">1</text></g>
-<g class="mk d17"><circle cx="446.6" cy="315.5" r="10"/><text x="446.6" y="319.3">2</text></g>
-<g class="mk d17"><circle cx="413.8" cy="486.9" r="10"/><text x="413.8" y="490.7">3</text></g>
-<g class="mk d17"><circle cx="440.4" cy="493.0" r="10"/><text x="440.4" y="496.8">4</text></g>
-<g class="mk d17"><circle cx="469.6" cy="546.2" r="10"/><text x="469.6" y="550.0">5</text></g>
-<g class="mk d17b"><circle cx="400.7" cy="705.8" r="10"/><text x="400.7" y="709.6">B</text></g>
-<text class="lb " x="83" y="410" text-anchor="middle">Glenfinnan</text>
-<text class="lb strong" x="136" y="472" text-anchor="end">Fort William</text>
-<text class="lb s" x="136" y="487" text-anchor="end">noche 15</text>
-<text class="lb s" x="136" y="501" text-anchor="end">y Old Inverlochy</text>
-<text class="lb " x="140" y="524" text-anchor="end">Glencoe</text>
-<text class="lb " x="212" y="522" text-anchor="start">Buachaille Etive Mòr</text>
-<text class="lb " x="209" y="566" text-anchor="end">Loch Tulla y Rannoch Moor</text>
-<text class="lb " x="222" y="608" text-anchor="end">Tyndrum</text>
-<text class="lb " x="339" y="603" text-anchor="start">Falls of Dochart</text>
-<text class="lb " x="348" y="659" text-anchor="start">Loch Lubnaig</text>
-<text class="lb " x="388" y="731" text-anchor="end">Wallace Monument</text>
-<text class="lb " x="422" y="762" text-anchor="end">The Kelpies</text>
-<text class="lb strong" x="504" y="810" text-anchor="end">Aeropuerto</text>
-<text class="lb s" x="504" y="825" text-anchor="end">noche 14, recogida del coche</text>
-<text class="lb strong" x="566" y="806" text-anchor="start">Edimburgo</text>
-<text class="lb s" x="566" y="822" text-anchor="start">noches 17 y 18, castillo</text>
-<text class="lb s" x="566" y="837" text-anchor="start">día 18 a pie</text>
-<text class="lb " x="204" y="421" text-anchor="start">Commando Memorial</text>
-<text class="lb " x="228" y="331" text-anchor="end">Fort Augustus</text>
-<text class="lb " x="260" y="262" text-anchor="end">Castillo de Urquhart</text>
-<text class="lb strong" x="320" y="184" text-anchor="end">Inverness</text>
-<text class="lb s" x="320" y="199" text-anchor="end">noche 16</text>
-<text class="lb " x="384" y="205" text-anchor="start">Clava Cairns</text>
-<text class="lb s" x="424" y="296" text-anchor="start">Aviemore</text>
-<text class="lb " x="460" y="320" text-anchor="start">Loch Morlich</text>
-<text class="lb " x="402" y="474" text-anchor="end">Queen&#x27;s View</text>
-<text class="lb " x="454" y="498" text-anchor="start">Pitlochry</text>
-<text class="lb " x="486" y="534" text-anchor="start">Catedral de Dunkeld</text>
-<text class="lb s" x="513" y="598" text-anchor="start">Perth</text>
-</g><rect x="8" y="66" width="744" height="786" rx="12" class="frame"/></svg>
-<ul class="legend">
-<li><span class="sw d15"></span>Día 15</li><li><span class="sw d16"></span>Día 16</li><li><span class="sw d17"></span>Día 17, opción A</li><li><span class="sw d17b"></span>Día 17, opción B</li><li><span class="sw ring"></span>Noche</li>
-</ul>
-<table class="overview"><thead><tr><th>Día</th><th>Noche</th><th class="hide-s">Coche</th><th>Lo esencial</th></tr></thead><tbody><tr class="d15"><td><a href="#d15">Vie 15</a></td><td>Fort William</td><td class="hide-s">3 h 20</td><td>Kelpies, Trossachs, Rannoch Moor, Glencoe</td></tr><tr class="d16"><td><a href="#d16">Sáb 16</a></td><td>Inverness</td><td class="hide-s">2 h 45</td><td>Glenfinnan, Lago Ness, Urquhart, tarde en Inverness</td></tr><tr class="d17"><td><a href="#d17">Dom 17</a></td><td>Edimburgo</td><td class="hide-s">4 h 15 (A) / 4 h (B)</td><td>Clava Cairns, Loch Morlich, Queen&#x27;s View y Dunkeld (A) o Wallace Monument (B)</td></tr><tr class="d18"><td><a href="#d18">Lun 18</a></td><td>Edimburgo</td><td class="hide-s">a pie</td><td>Calton Hill, Royal Mile, Dean Village, castillo al atardecer</td></tr></tbody></table>
-<div class="notes-block">
-<p><strong>Luz:</strong> amanece hacia las 8:40 y anochece hacia las 16:10. Hay claridad útil de 7:50 a 17:00, así que lo de fuera va primero y las visitas a cubierto, al final del día.</p>
-<p><strong>Coche:</strong> se recoge el 15 por la mañana en el aeropuerto y se devuelve allí el 17. El 18 todo es a pie.</p>
-<p><strong>Tren de Harry Potter:</strong> el Jacobite no funciona en enero; su temporada 2027 va del 5 de abril al 29 de octubre. Los trenes regulares de ScotRail sí cruzan el viaducto de Glenfinnan.</p>
+<div class="app">
+<div class="mapcol">
+<div id="map" role="region" aria-label="Mapa del viaje"></div>
+<p class="map-msg" id="map-msg" hidden>El mapa no ha podido cargarse. Comprueba la conexión; los enlaces a Google Maps de cada parada siguen funcionando.</p>
+<div class="legend"><ul><li><span class="ln" style="--c:var(--d15)"></span>Vie 15</li><li><span class="ln" style="--c:var(--d16)"></span>Sáb 16</li><li><span class="ln" style="--c:var(--d17)"></span>Dom 17</li><li><span class="ln" style="--c:var(--d18)"></span>Lun 18</li><li><span class="ring"></span>Noche</li></ul>
+<p>Las líneas unen las paradas en orden. La ruta por carretera está en los tramos de Google Maps de cada día.</p></div>
 </div>
+<main class="panels">
+<section class="panel" id="resumen" data-panel="resumen" aria-labelledby="h-resumen">
+<h2 class="sec" id="h-resumen">Cuatro días, un bucle por las Highlands</h2>
+<p class="intro-big">Unos 640 km en coche del 15 al 17 y un día a pie en Edimburgo. Llegamos el 14 por la noche y volamos el 19 temprano.</p>
+<ul class="overview"><li class="d15"><a href="#d15" data-go="d15"><span class="o-day">Vie 15</span><span class="o-route">Kelpies, Trossachs, Rannoch Moor y Glencoe</span><span class="o-meta">Noche en Fort William. Coche: ~3 h 20.</span></a></li><li class="d16"><a href="#d16" data-go="d16"><span class="o-day">Sáb 16</span><span class="o-route">Glenfinnan, Lago Ness, Urquhart y tarde en Inverness</span><span class="o-meta">Noche en Inverness. Coche: ~2 h 45.</span></a></li><li class="d17"><a href="#d17" data-go="d17"><span class="o-day">Dom 17</span><span class="o-route">Clava Cairns, Loch Morlich, Dunkeld y Wallace Monument</span><span class="o-meta">Noche en Edimburgo. Coche: ~4 h.</span></a></li><li class="d18"><a href="#d18" data-go="d18"><span class="o-day">Lun 18</span><span class="o-route">Calton Hill, Royal Mile, Dean Village y el castillo al atardecer</span><span class="o-meta">Noche en Edimburgo. Coche: sin coche.</span></a></li></ul>
+<dl class="keyfacts">
+<div><dt>Luz</dt><dd>Amanece hacia las 8:40 y anochece hacia las 16:10. Lo de fuera va primero; las visitas a cubierto, al final del día.</dd></div>
+<div><dt>Coche</dt><dd>Se recoge el 15 por la mañana en el aeropuerto y se devuelve allí el 17. El 18 todo es a pie.</dd></div>
+<div><dt>Tren de Harry Potter</dt><dd>El Jacobite no funciona en enero; su temporada 2027 va del 5 de abril al 29 de octubre. Los trenes regulares de ScotRail sí cruzan el viaducto de Glenfinnan.</dd></div>
+</dl>
 </section>
-<section class="day d15" id="d15">
-<header class="dayhead"><h2>Viernes 15</h2><p class="route">Edimburgo → Glencoe → Fort William</p>
+<section class="panel day d15" id="d15" data-panel="d15" aria-labelledby="h-d15">
+<header class="day-head"><h2 id="h-d15">Viernes 15</h2><p class="day-route">Edimburgo, Glencoe y Fort William</p>
 <dl class="facts">
 <div><dt>Noche</dt><dd>Fort William</dd></div>
 <div><dt>Coche</dt><dd>~3 h 20</dd></div>
-<div><dt>Luz</dt><dd>de 8:45 a 16:15</dd></div>
+<div><dt>Luz</dt><dd>8:45 a 16:15</dd></div>
 </dl></header>
-<p class="intro">Ruta por los Trossachs y la A82 por Rannoch Moor, la entrada más espectacular a Glencoe.</p>
-<div class="legs d15"><p class="legs-t">Ruta en coche en Google Maps, por tramos</p><ul><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Edinburgh+Airport&amp;destination=Tyndrum&amp;waypoints=The+Kelpies%2C+Falkirk%7CFalls+of+Leny%2C+Callander%7CFalls+of+Dochart%2C+Killin" target="_blank" rel="noopener"><span class="leg-n">Tramo 1</span> Aeropuerto → Tyndrum<span class="leg-s">3 paradas intermedias</span></a></li><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Tyndrum&amp;destination=Glencoe+village&amp;waypoints=Loch+Tulla+Viewpoint%7CBuachaille+Etive+Mor%2C+Glencoe%7CThree+Sisters+Viewpoint%2C+Glencoe" target="_blank" rel="noopener"><span class="leg-n">Tramo 2</span> Tyndrum → Pueblo de Glencoe<span class="leg-s">3 paradas intermedias</span></a></li><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Glencoe+village&amp;destination=Fort+William&amp;waypoints=Old+Inverlochy+Castle%2C+Fort+William" target="_blank" rel="noopener"><span class="leg-n">Tramo 3</span> Pueblo de Glencoe → Fort William<span class="leg-s">1 parada intermedia</span></a></li></ul></div>
-<ol class="stops"><li class="stop"><div class="when">8:00</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Salida del aeropuerto</h4><p class="desc">Recogida del coche y salida hacia el oeste por la M9.</p><p class="why"><span>Por qué parar:</span> Saliendo antes del amanecer se llega a los Kelpies con la primera luz.</p><p class="notes">Aún de noche; tramo de autopista</p></div></li><li class="stop"><div class="when">8:30–9:15</div><span class="num d15">1</span><div class="body"><h4>The Kelpies (Falkirk)</h4><p class="desc">Dos cabezas de caballo de acero de 30 m junto al canal, homenaje a los caballos que tiraban de las barcazas.</p><p class="why"><span>Por qué parar:</span> Son de las mayores esculturas de caballos del mundo y, al amanecer, con el cielo detrás, dan una de las mejores fotos del viaje.</p><p class="notes">30 min desde el aeropuerto; acceso libre</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=The+Kelpies%2C+Falkirk" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">10:15–10:45</div><span class="num d15">2</span><div class="body"><h4>Loch Lubnaig y Falls of Leny</h4><p class="desc">Lago estrecho entre montañas boscosas y rápidos junto a la carretera, ya dentro del parque nacional de Loch Lomond y los Trossachs.</p><p class="why"><span>Por qué parar:</span> Es el primer paisaje de Highlands del día y está en la misma carretera, sin desvíos.</p><p class="notes">Paradas cortas pasado Callander</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Falls+of+Leny%2C+Callander" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">11:00–11:30</div><span class="num d15">3</span><div class="body"><h4>Falls of Dochart (Killin)</h4><p class="desc">Rápidos que forma el río Dochart en mitad del pueblo, vistos desde un puente de piedra.</p><p class="why"><span>Por qué parar:</span> Es una cascada que se ve sin caminar y en invierno baja con mucha agua.</p><p class="notes">Desvío de ~10 min</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Falls+of+Dochart%2C+Killin" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">12:00–12:45</div><span class="num d15">4</span><div class="body"><h4>Tyndrum</h4><p class="desc">Pueblo pequeño en el cruce de las carreteras hacia Glencoe y Oban.</p><p class="why"><span>Por qué parar:</span> Es el último lugar cómodo para comer y repostar antes de Glencoe.</p><p class="notes">Comida y gasolina</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Tyndrum" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">13:00–13:30</div><span class="num d15">5</span><div class="body"><h4>Loch Tulla y Rannoch Moor</h4><p class="desc">Lago con pinos al pie de las montañas del Black Mount y, después, una meseta de turberas y lagunas sin árboles.</p><p class="why"><span>Por qué parar:</span> Es uno de los paisajes más salvajes de Gran Bretaña y se ve desde la propia carretera.</p><p class="notes">Miradores junto a la A82</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Loch+Tulla+Viewpoint" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">13:45–14:15</div><span class="num d15">6</span><div class="body"><h4>Buachaille Etive Mòr</h4><p class="desc">Montaña en forma de pirámide (1.022 m) que vigila la entrada a Glen Coe, con una casa blanca solitaria al pie.</p><p class="why"><span>Por qué parar:</span> Es la imagen más famosa de Glencoe, y con nieve impresiona aún más.</p><p class="notes">Aparcamiento junto a la A82</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Buachaille+Etive+Mor%2C+Glencoe" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">14:30–15:00</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Three Sisters</h4><p class="desc">Tres crestas paralelas que caen sobre el fondo del valle de Glen Coe.</p><p class="why"><span>Por qué parar:</span> Desde este mirador se entiende la escala del valle: es la vista clásica de Glencoe.</p><p class="notes">Aparcamiento grande junto a la A82</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Three+Sisters+Viewpoint%2C+Glencoe" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">15:15–15:50</div><span class="num d15">7</span><div class="body"><h4>Pueblo de Glencoe y Loch Leven</h4><p class="desc">Casas junto al lago donde el valle se abre hacia el mar; aquí ocurrió la masacre de Glencoe de 1692.</p><p class="why"><span>Por qué parar:</span> Cierra la visita al valle con su historia y con la luz baja de la tarde sobre el agua.</p><p class="notes">Miradores junto al lago, en coche</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Glencoe+village" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">16:15</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Old Inverlochy Castle (Fort William)</h4><p class="desc">Ruinas de un castillo cuadrado del siglo XIII con torres en las esquinas, junto al río Lochy y con el Ben Nevis detrás.</p><p class="why"><span>Por qué parar:</span> Está de camino al alojamiento y a la puesta de sol tiene muy buena luz.</p><p class="notes">Solo por fuera: el interior está cerrado mientras inspeccionan los muros. 25 min desde Glencoe</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Old+Inverlochy+Castle%2C+Fort+William" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li></ol>
+<p class="lead">Por los Trossachs y la A82 a través de Rannoch Moor, la entrada más espectacular a Glencoe.</p>
+<div class="legs"><h3 class="legs-t">Navegar en coche con Google Maps</h3><ul><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Edinburgh+Airport&amp;destination=Tyndrum&amp;waypoints=The+Kelpies%2C+Falkirk%7CFalls+of+Leny%2C+Callander%7CFalls+of+Dochart%2C+Killin" target="_blank" rel="noopener"><span class="leg-n">Tramo 1</span><span class="leg-r">Aeropuerto a Tyndrum</span><span class="leg-s">3 paradas intermedias</span></a></li><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Tyndrum&amp;destination=Glencoe+village&amp;waypoints=Loch+Tulla+Viewpoint%7CBuachaille+Etive+Mor%2C+Glencoe%7CThree+Sisters+Viewpoint%2C+Glencoe" target="_blank" rel="noopener"><span class="leg-n">Tramo 2</span><span class="leg-r">Tyndrum a Pueblo de Glencoe</span><span class="leg-s">3 paradas intermedias</span></a></li><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Glencoe+village&amp;destination=Fort+William&amp;waypoints=Old+Inverlochy+Castle%2C+Fort+William" target="_blank" rel="noopener"><span class="leg-n">Tramo 3</span><span class="leg-r">Pueblo de Glencoe a Fort William</span><span class="leg-s">1 parada intermedia</span></a></li></ul></div>
+<ol class="timeline"><li class="stop minor"><span class="badge badge-off" aria-hidden="true"></span><div class="stop-body"><p class="stop-time">8:00</p><h3>Salida del aeropuerto</h3><p class="desc">Recogida del coche y salida hacia el oeste por la M9.</p><p class="why"><b>Por qué parar.</b> Saliendo antes del amanecer se llega a los Kelpies con la primera luz.</p><p class="notes">Aún de noche; tramo de autopista</p></div></li><li class="stop"><button class="badge" type="button" data-stop="d15-1" aria-label="Ver la parada 1 en el mapa">1</button><div class="stop-body"><p class="stop-time">8:30–9:15</p><h3>The Kelpies (Falkirk)</h3><p class="desc">Dos cabezas de caballo de acero de 30 m junto al canal, homenaje a los caballos que tiraban de las barcazas.</p><p class="why"><b>Por qué parar.</b> Son de las mayores esculturas de caballos del mundo y, al amanecer, con el cielo detrás, dan una de las mejores fotos del viaje.</p><p class="notes">30 min desde el aeropuerto; acceso libre</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=The+Kelpies%2C+Falkirk" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d15-2" aria-label="Ver la parada 2 en el mapa">2</button><div class="stop-body"><p class="stop-time">10:15–10:45</p><h3>Loch Lubnaig y Falls of Leny</h3><p class="desc">Lago estrecho entre montañas boscosas y rápidos junto a la carretera, ya dentro del parque nacional de Loch Lomond y los Trossachs.</p><p class="why"><b>Por qué parar.</b> Es el primer paisaje de Highlands del día y está en la misma carretera, sin desvíos.</p><p class="notes">Paradas cortas pasado Callander</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Falls+of+Leny%2C+Callander" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d15-3" aria-label="Ver la parada 3 en el mapa">3</button><div class="stop-body"><p class="stop-time">11:00–11:30</p><h3>Falls of Dochart (Killin)</h3><p class="desc">Rápidos que forma el río Dochart en mitad del pueblo, vistos desde un puente de piedra.</p><p class="why"><b>Por qué parar.</b> Es una cascada que se ve sin caminar y en invierno baja con mucha agua.</p><p class="notes">Desvío de ~10 min</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Falls+of+Dochart%2C+Killin" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d15-4" aria-label="Ver la parada 4 en el mapa">4</button><div class="stop-body"><p class="stop-time">12:00–12:45</p><h3>Tyndrum</h3><p class="desc">Pueblo pequeño en el cruce de las carreteras hacia Glencoe y Oban.</p><p class="why"><b>Por qué parar.</b> Es el último lugar cómodo para comer y repostar antes de Glencoe.</p><p class="notes">Comida y gasolina</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Tyndrum" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d15-5" aria-label="Ver la parada 5 en el mapa">5</button><div class="stop-body"><p class="stop-time">13:00–13:30</p><h3>Loch Tulla y Rannoch Moor</h3><p class="desc">Lago con pinos al pie de las montañas del Black Mount y, después, una meseta de turberas y lagunas sin árboles.</p><p class="why"><b>Por qué parar.</b> Es uno de los paisajes más salvajes de Gran Bretaña y se ve desde la propia carretera.</p><p class="notes">Miradores junto a la A82</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Loch+Tulla+Viewpoint" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d15-6" aria-label="Ver la parada 6 en el mapa">6</button><div class="stop-body"><p class="stop-time">13:45–14:15</p><h3>Buachaille Etive Mòr</h3><p class="desc">Montaña en forma de pirámide (1.022 m) que vigila la entrada a Glen Coe, con una casa blanca solitaria al pie.</p><p class="why"><b>Por qué parar.</b> Es la imagen más famosa de Glencoe, y con nieve impresiona aún más.</p><p class="notes">Aparcamiento junto a la A82</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Buachaille+Etive+Mor%2C+Glencoe" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d15-7" aria-label="Ver la parada 7 en el mapa">7</button><div class="stop-body"><p class="stop-time">14:30–15:00</p><h3>Three Sisters</h3><p class="desc">Tres crestas paralelas que caen sobre el fondo del valle de Glen Coe.</p><p class="why"><b>Por qué parar.</b> Desde este mirador se entiende la escala del valle: es la vista clásica de Glencoe.</p><p class="notes">Aparcamiento grande junto a la A82</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Three+Sisters+Viewpoint%2C+Glencoe" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d15-8" aria-label="Ver la parada 8 en el mapa">8</button><div class="stop-body"><p class="stop-time">15:15–15:50</p><h3>Pueblo de Glencoe y Loch Leven</h3><p class="desc">Casas junto al lago donde el valle se abre hacia el mar; aquí ocurrió la masacre de Glencoe de 1692.</p><p class="why"><b>Por qué parar.</b> Cierra la visita al valle con su historia y con la luz baja de la tarde sobre el agua.</p><p class="notes">Miradores junto al lago, en coche</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Glencoe+village" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d15-9" aria-label="Ver la parada 9 en el mapa">9</button><div class="stop-body"><p class="stop-time">16:15</p><h3>Old Inverlochy Castle (Fort William)</h3><p class="desc">Ruinas de un castillo cuadrado del siglo XIII con torres en las esquinas, junto al río Lochy y con el Ben Nevis detrás.</p><p class="why"><b>Por qué parar.</b> Está de camino al alojamiento y a la puesta de sol tiene muy buena luz.</p><p class="notes">Solo por fuera: el interior está cerrado mientras inspeccionan los muros. 25 min desde Glencoe</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Old+Inverlochy+Castle%2C+Fort+William" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li></ol>
 <p class="after">El centro de visitantes de Glencoe tiene horario de invierno reducido: si os interesa, confirmadlo antes; lo esencial es el paisaje.</p>
 </section>
-<section class="day d16" id="d16">
-<header class="dayhead"><h2>Sábado 16</h2><p class="route">Fort William → Glenfinnan → Lago Ness → Inverness</p>
+<section class="panel day d16" id="d16" data-panel="d16" aria-labelledby="h-d16">
+<header class="day-head"><h2 id="h-d16">Sábado 16</h2><p class="day-route">Glenfinnan, Lago Ness e Inverness</p>
 <dl class="facts">
 <div><dt>Noche</dt><dd>Inverness</dd></div>
 <div><dt>Coche</dt><dd>~2 h 45</dd></div>
-<div><dt>Luz</dt><dd>de 8:45 a 16:07</dd></div>
+<div><dt>Luz</dt><dd>8:45 a 16:07</dd></div>
 </dl></header>
-<p class="intro">Glenfinnan al amanecer, después el Gran Glen por la A82 y llegada a Inverness con casi dos horas de luz para ver la ciudad.</p>
-<div class="legs d16"><p class="legs-t">Ruta en coche en Google Maps, por tramos</p><ul><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Fort+William&amp;destination=Fort+Augustus+Locks&amp;waypoints=Neptune%27s+Staircase%2C+Banavie%7CGlenfinnan+Visitor+Centre%7CCommando+Memorial%2C+Spean+Bridge" target="_blank" rel="noopener"><span class="leg-n">Tramo 1</span> Fort William → Fort Augustus<span class="leg-s">3 paradas intermedias</span></a></li><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Fort+Augustus+Locks&amp;destination=Inverness+Castle+Experience&amp;waypoints=Urquhart+Castle%7CNess+Islands%2C+Inverness" target="_blank" rel="noopener"><span class="leg-n">Tramo 2</span> Fort Augustus → castillo de Inverness<span class="leg-s">2 paradas intermedias</span></a></li></ul></div>
-<ol class="stops"><li class="stop"><div class="when">8:00</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Neptune&#x27;s Staircase (Banavie)</h4><p class="desc">Escalera de 8 esclusas del Canal de Caledonia, obra de Thomas Telford, con el Ben Nevis al fondo.</p><p class="why"><span>Por qué parar:</span> Está a 5 min, en la carretera a Glenfinnan, y aprovecha las primeras luces.</p><p class="notes">Parada rápida si ya hay luz</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Neptune%27s+Staircase%2C+Banavie" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">8:40–10:00</div><span class="num d16">1</span><div class="body"><h4>Glenfinnan</h4><p class="desc">El viaducto curvo de 21 arcos (1901) por el que pasa el tren de Harry Potter, y el monumento junto al Loch Shiel donde Bonnie Prince Charlie inició la rebelión jacobita de 1745.</p><p class="why"><span>Por qué parar:</span> Reúne paisaje, historia jacobita y uno de los escenarios de cine más conocidos de Escocia.</p><p class="notes">Mirador del viaducto a pocos minutos del centro de visitantes, que abre a las 9:30. Los trenes de ScotRail cruzan el viaducto aunque no haya tren de vapor</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Glenfinnan+Visitor+Centre" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">10:45–10:55</div><span class="num d16">2</span><div class="body"><h4>Commando Memorial (Spean Bridge)</h4><p class="desc">Grupo escultórico de 1952 en honor a los comandos británicos que se entrenaron en esta zona en la Segunda Guerra Mundial.</p><p class="why"><span>Por qué parar:</span> Es uno de los mejores miradores sobre el Ben Nevis y está junto a la carretera.</p><p class="notes">Parada breve</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Commando+Memorial%2C+Spean+Bridge" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">11:30–11:50</div><span class="num d16">3</span><div class="body"><h4>Fort Augustus</h4><p class="desc">Pueblo en el extremo sur del Lago Ness, atravesado por una escalera de esclusas del canal.</p><p class="why"><span>Por qué parar:</span> Es la primera vista del Lago Ness; con 20 minutos basta para ver las esclusas.</p><p class="notes">Parada corta, sin comida</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Fort+Augustus+Locks" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">12:25–13:45</div><span class="num d16">4</span><div class="body"><h4>Castillo de Urquhart</h4><p class="desc">Ruinas de una fortaleza medieval sobre un promontorio del Lago Ness, con la torre Grant y un trabuquete reconstruido.</p><p class="why"><span>Por qué parar:</span> Es la postal del Lago Ness y uno de los castillos más visitados de Escocia; en invierno hay mucha menos gente.</p><p class="notes">Invierno: 9:30–16:30. <strong>Reservad entrada y aparcamiento online.</strong> Comida en el café del castillo (confirmad su horario)</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Urquhart+Castle" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">14:15–16:10</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Inverness con luz</h4><p class="desc">Paseo por la orilla del río Ness hasta las Ness Islands, la catedral de St Andrew y la explanada del castillo, con vistas sobre la ciudad y el río.</p><p class="why"><span>Por qué parar:</span> Es la parte de la ciudad que se pierde de noche: el río y las vistas desde el castillo.</p><p class="notes">Paseo urbano y llano junto al río. Anochece hacia las 16:07</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Ness+Islands%2C+Inverness" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">Desde 16:10</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Inverness Castle Experience, Victorian Market y pubs</h4><p class="desc">El castillo convertido en museo sobre las Highlands, el mercado victoriano cubierto y pubs con música tradicional.</p><p class="why"><span>Por qué parar:</span> Son visitas bajo techo que aprovechan la tarde sin luz.</p><p class="notes">El castillo abrió como museo en febrero de 2026; <strong>confirmad horario de invierno y reservad</strong></p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Inverness+Castle+Experience" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li></ol>
+<p class="lead">Glenfinnan al amanecer, el Gran Glen por la A82 y llegada a Inverness con casi dos horas de luz para ver la ciudad.</p>
+<div class="legs"><h3 class="legs-t">Navegar en coche con Google Maps</h3><ul><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Fort+William&amp;destination=Fort+Augustus+Locks&amp;waypoints=Neptune%27s+Staircase%2C+Banavie%7CGlenfinnan+Visitor+Centre%7CCommando+Memorial%2C+Spean+Bridge" target="_blank" rel="noopener"><span class="leg-n">Tramo 1</span><span class="leg-r">Fort William a Fort Augustus</span><span class="leg-s">3 paradas intermedias</span></a></li><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Fort+Augustus+Locks&amp;destination=Inverness+Castle+Experience&amp;waypoints=Urquhart+Castle%7CNess+Islands%2C+Inverness" target="_blank" rel="noopener"><span class="leg-n">Tramo 2</span><span class="leg-r">Fort Augustus a castillo de Inverness</span><span class="leg-s">2 paradas intermedias</span></a></li></ul></div>
+<ol class="timeline"><li class="stop"><button class="badge" type="button" data-stop="d16-1" aria-label="Ver la parada 1 en el mapa">1</button><div class="stop-body"><p class="stop-time">8:00</p><h3>Neptune&#x27;s Staircase (Banavie)</h3><p class="desc">Escalera de 8 esclusas del Canal de Caledonia, obra de Thomas Telford, con el Ben Nevis al fondo.</p><p class="why"><b>Por qué parar.</b> Está a 5 min, en la carretera a Glenfinnan, y aprovecha las primeras luces.</p><p class="notes">Parada rápida si ya hay luz</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Neptune%27s+Staircase%2C+Banavie" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d16-2" aria-label="Ver la parada 2 en el mapa">2</button><div class="stop-body"><p class="stop-time">8:40–10:00</p><h3>Glenfinnan</h3><p class="desc">El viaducto curvo de 21 arcos (1901) por el que pasa el tren de Harry Potter, y el monumento junto al Loch Shiel donde Bonnie Prince Charlie inició la rebelión jacobita de 1745.</p><p class="why"><b>Por qué parar.</b> Reúne paisaje, historia jacobita y uno de los escenarios de cine más conocidos de Escocia.</p><p class="notes">Mirador del viaducto a pocos minutos del centro de visitantes, que abre a las 9:30. Los trenes de ScotRail cruzan el viaducto aunque no haya tren de vapor</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Glenfinnan+Visitor+Centre" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d16-3" aria-label="Ver la parada 3 en el mapa">3</button><div class="stop-body"><p class="stop-time">10:45–10:55</p><h3>Commando Memorial (Spean Bridge)</h3><p class="desc">Grupo escultórico de 1952 en honor a los comandos británicos que se entrenaron en esta zona en la Segunda Guerra Mundial.</p><p class="why"><b>Por qué parar.</b> Es uno de los mejores miradores sobre el Ben Nevis y está junto a la carretera.</p><p class="notes">Parada breve</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Commando+Memorial%2C+Spean+Bridge" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d16-4" aria-label="Ver la parada 4 en el mapa">4</button><div class="stop-body"><p class="stop-time">11:30–11:50</p><h3>Fort Augustus</h3><p class="desc">Pueblo en el extremo sur del Lago Ness, atravesado por una escalera de esclusas del canal.</p><p class="why"><b>Por qué parar.</b> Es la primera vista del Lago Ness; con 20 minutos basta para ver las esclusas.</p><p class="notes">Parada corta, sin comida</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Fort+Augustus+Locks" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d16-5" aria-label="Ver la parada 5 en el mapa">5</button><div class="stop-body"><p class="stop-time">12:25–13:45</p><h3>Castillo de Urquhart</h3><p class="desc">Ruinas de una fortaleza medieval sobre un promontorio del Lago Ness, con la torre Grant y un trabuquete reconstruido.</p><p class="why"><b>Por qué parar.</b> Es la postal del Lago Ness y uno de los castillos más visitados de Escocia; en invierno hay mucha menos gente.</p><p class="notes">Invierno: 9:30–16:30. <strong>Reservad entrada y aparcamiento online.</strong> Comida en el café del castillo (confirmad su horario)</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Urquhart+Castle" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d16-6" aria-label="Ver la parada 6 en el mapa">6</button><div class="stop-body"><p class="stop-time">14:15–16:10</p><h3>Inverness con luz</h3><p class="desc">Paseo por la orilla del río Ness hasta las Ness Islands, la catedral de St Andrew y la explanada del castillo, con vistas sobre la ciudad y el río.</p><p class="why"><b>Por qué parar.</b> Es la parte de la ciudad que se pierde de noche: el río y las vistas desde el castillo.</p><p class="notes">Paseo urbano y llano junto al río. Anochece hacia las 16:07</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Ness+Islands%2C+Inverness" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d16-7" aria-label="Ver la parada 7 en el mapa">7</button><div class="stop-body"><p class="stop-time">Desde 16:10</p><h3>Inverness Castle Experience, Victorian Market y pubs</h3><p class="desc">El castillo convertido en museo sobre las Highlands, el mercado victoriano cubierto y pubs con música tradicional.</p><p class="why"><b>Por qué parar.</b> Son visitas bajo techo que aprovechan la tarde sin luz.</p><p class="notes">El castillo abrió como museo en febrero de 2026; <strong>confirmad horario de invierno y reservad</strong></p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Inverness+Castle+Experience" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li></ol>
 <p class="after">Alternativa a Urquhart: crucero por el Lago Ness con Jacobite Cruises, que opera todo el año desde Dochgarroch o Clansman Harbour (algunas opciones incluyen la visita al castillo).</p>
 </section>
-<section class="day d17" id="d17">
-<header class="dayhead"><h2>Domingo 17</h2><p class="route">Inverness → Cairngorms → Edimburgo</p>
+<section class="panel day d17" id="d17" data-panel="d17" aria-labelledby="h-d17">
+<header class="day-head"><h2 id="h-d17">Domingo 17</h2><p class="day-route">Cairngorms, Dunkeld y Stirling</p>
 <dl class="facts">
 <div><dt>Noche</dt><dd>Edimburgo</dd></div>
-<div><dt>Coche</dt><dd>~4 h 15 (A) o ~4 h (B)</dd></div>
-<div><dt>Luz</dt><dd>de 8:47 a 16:15</dd></div>
+<div><dt>Coche</dt><dd>~4 h</dd></div>
+<div><dt>Luz</dt><dd>8:47 a 16:15</dd></div>
 </dl></header>
-<p class="intro">Dos opciones con la misma mañana: Clava Cairns y Loch Morlich, en los Cairngorms. La A sigue por los lagos de Perthshire (Queen&#x27;s View y Pitlochry) hasta Dunkeld. La B va directa a Dunkeld para llegar a tiempo al Wallace Monument de Stirling.</p>
-<details class="option d17" open><summary>Opción A: lagos de los Cairngorms y Perthshire</summary>
-<div class="legs d17"><p class="legs-t">Ruta en coche en Google Maps, por tramos</p><ul><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Inverness&amp;destination=Pitlochry+Dam&amp;waypoints=Clava+Cairns%7CLoch+Morlich+Beach%7CQueen%27s+View%2C+Pitlochry" target="_blank" rel="noopener"><span class="leg-n">Tramo 1</span> Inverness → Pitlochry<span class="leg-s">3 paradas intermedias</span></a></li><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Pitlochry+Dam&amp;destination=Edinburgh+Airport&amp;waypoints=Dunkeld+Cathedral" target="_blank" rel="noopener"><span class="leg-n">Tramo 2</span> Pitlochry → Aeropuerto<span class="leg-s">1 parada intermedia</span></a></li></ul></div>
-<ol class="stops"><li class="stop"><div class="when">8:30–9:00</div><span class="num d17">1</span><div class="body"><h4>Clava Cairns</h4><p class="desc">Necrópolis de la Edad de Bronce con túmulos de piedra y círculos de menhires entre árboles.</p><p class="why"><span>Por qué parar:</span> Tiene unos 4.000 años, está a 15 min de Inverness y es una visita corta muy distinta al resto del viaje.</p><p class="notes">Acceso libre</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Clava+Cairns" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">9:55–10:40</div><span class="num d17">2</span><div class="body"><h4>Loch Morlich (Glenmore)</h4><p class="desc">Lago rodeado de pinar caledoniano, con una playa de arena a los pies de las montañas Cairngorm, a 15 min de Aviemore por la carretera de la estación de esquí.</p><p class="why"><span>Por qué parar:</span> Es la vista más alpina del viaje: playa, bosque y cumbres que en enero suelen estar nevadas, todo desde el aparcamiento.</p><p class="notes">~55 min desde Clava. Aparcamientos de pago junto a la playa; el principal estuvo en obras hasta abril de 2026, confirmad cuál está abierto</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Loch+Morlich+Beach" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">12:00–12:30</div><span class="num d17">3</span><div class="body"><h4>Queen&#x27;s View (Loch Tummel)</h4><p class="desc">Mirador sobre el Loch Tummel con la montaña cónica de Schiehallion (1.083 m) al fondo.</p><p class="why"><span>Por qué parar:</span> Es la vista más famosa de Highland Perthshire y se llega por un camino corto y llano.</p><p class="notes">~1 h 20 desde Loch Morlich. 5 min a pie desde el aparcamiento (de pago); café y aseos cerrados en invierno</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Queen%27s+View%2C+Pitlochry" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">12:45–13:45</div><span class="num d17">4</span><div class="body"><h4>Pitlochry: presa y comida</h4><p class="desc">Presa hidroeléctrica de 1951 que forma el Loch Faskally, con una escala para salmones junto al río.</p><p class="why"><span>Por qué parar:</span> Es la parada para comer, y la presa se ve desde fuera, a pocos minutos del centro; tras lluvias fuertes el agua rebosa el muro.</p><p class="notes">En enero no suben salmones. Centro de visitantes: 5 días por semana en invierno</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Pitlochry+Dam" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">14:05–15:00</div><span class="num d17">5</span><div class="body"><h4>Catedral de Dunkeld</h4><p class="desc">Catedral medieval junto al río Tay: la nave está en ruinas y el coro sigue siendo iglesia parroquial.</p><p class="why"><span>Por qué parar:</span> Es una parada tranquila a la orilla del río que parte el último tramo de coche.</p><p class="notes">Invierno 10:00–16:00, última entrada 15:30</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Dunkeld+Cathedral" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">16:15</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Devolución del coche en el aeropuerto</h4><p class="why"><span>Por qué parar:</span> Termina la parte en coche.</p><p class="notes">~1 h 15 desde Dunkeld; tranvía al centro</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Edinburgh+Airport" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li></ol></details>
-<details class="option d17b"><summary>Opción B: Wallace Monument (Stirling)</summary>
-<div class="legs d17b"><p class="legs-t">Ruta en coche en Google Maps, por tramos</p><ul><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Inverness&amp;destination=National+Wallace+Monument&amp;waypoints=Clava+Cairns%7CLoch+Morlich+Beach%7CDunkeld+Cathedral" target="_blank" rel="noopener"><span class="leg-n">Tramo 1</span> Inverness → National Wallace Monument<span class="leg-s">3 paradas intermedias</span></a></li><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=National+Wallace+Monument&amp;destination=Edinburgh+Airport" target="_blank" rel="noopener"><span class="leg-n">Tramo 2</span> National Wallace Monument → Aeropuerto<span class="leg-s">0 paradas intermedias</span></a></li></ul></div>
-<ol class="stops"><li class="stop"><div class="when">8:30–9:00</div><span class="num d17b">1</span><div class="body"><h4>Clava Cairns</h4><p class="desc">Igual que en la opción A.</p><p class="notes">Acceso libre</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Clava+Cairns" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">9:55–10:40</div><span class="num d17b">2</span><div class="body"><h4>Loch Morlich (Glenmore)</h4><p class="desc">Igual que en la opción A.</p><p class="notes">Aparcamiento de pago</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Loch+Morlich+Beach" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">10:40–12:00</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>A9 hacia el sur</h4><p class="desc">Carretera que cruza los Cairngorms y baja por el valle del Tay.</p><p class="why"><span>Por qué parar:</span> Saltarse Queen&#x27;s View y Pitlochry deja tiempo para Stirling.</p><p class="notes">~1 h 20 hasta Dunkeld</p></div></li><li class="stop"><div class="when">12:00–12:45</div><span class="num d17b">5</span><div class="body"><h4>Catedral de Dunkeld</h4><p class="desc">Igual que en la opción A.</p><p class="notes">Invierno 10:00–16:00</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Dunkeld+Cathedral" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">12:45–13:15</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Comida rápida en Dunkeld</h4><p class="desc">Pueblo pequeño con cafés junto a la catedral.</p><p class="why"><span>Por qué parar:</span> Es el último sitio cómodo para comer antes de Stirling.</p><p class="notes">Sin reserva</p></div></li><li class="stop"><div class="when">14:05–15:20</div><span class="num d17b">B</span><div class="body"><h4>National Wallace Monument</h4><p class="desc">Torre victoriana de 67 m sobre la colina de Abbey Craig, con la espada atribuida a William Wallace y 246 escalones hasta el mirador.</p><p class="why"><span>Por qué parar:</span> Desde arriba se ven el castillo de Stirling y el lugar de la batalla del puente de Stirling (1297), donde Wallace venció a los ingleses.</p><p class="notes">~50 min desde Dunkeld. <strong>Entrad antes de las 15:00</strong> (última entrada 1 h antes del cierre). Confirmad horario de invierno y los 2 días de cierre de enero</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=National+Wallace+Monument" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">16:15</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Devolución del coche en el aeropuerto</h4><p class="why"><span>Por qué parar:</span> Termina la parte en coche.</p><p class="notes">~45 min por la M9; tranvía al centro</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Edinburgh+Airport" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li></ol></details>
+<p class="lead">Clava Cairns y Loch Morlich por la mañana; después, la A9 hacia el sur hasta Dunkeld y el Wallace Monument de Stirling, con entrada antes de las 15:00.</p>
+<div class="legs"><h3 class="legs-t">Navegar en coche con Google Maps</h3><ul><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=Inverness&amp;destination=National+Wallace+Monument&amp;waypoints=Clava+Cairns%7CLoch+Morlich+Beach%7CDunkeld+Cathedral" target="_blank" rel="noopener"><span class="leg-n">Tramo 1</span><span class="leg-r">Inverness a National Wallace Monument</span><span class="leg-s">3 paradas intermedias</span></a></li><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;origin=National+Wallace+Monument&amp;destination=Edinburgh+Airport" target="_blank" rel="noopener"><span class="leg-n">Tramo 2</span><span class="leg-r">National Wallace Monument a Aeropuerto</span><span class="leg-s">0 paradas intermedias</span></a></li></ul></div>
+<ol class="timeline"><li class="stop"><button class="badge" type="button" data-stop="d17-1" aria-label="Ver la parada 1 en el mapa">1</button><div class="stop-body"><p class="stop-time">8:30–9:00</p><h3>Clava Cairns</h3><p class="desc">Necrópolis de la Edad de Bronce con túmulos de piedra y círculos de menhires entre árboles.</p><p class="why"><b>Por qué parar.</b> Tiene unos 4.000 años, está a 15 min de Inverness y es una visita corta muy distinta al resto del viaje.</p><p class="notes">Acceso libre</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Clava+Cairns" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d17-2" aria-label="Ver la parada 2 en el mapa">2</button><div class="stop-body"><p class="stop-time">9:55–10:40</p><h3>Loch Morlich (Glenmore)</h3><p class="desc">Lago rodeado de pinar caledoniano, con una playa de arena a los pies de las montañas Cairngorm, a 15 min de Aviemore por la carretera de la estación de esquí.</p><p class="why"><b>Por qué parar.</b> Es la vista más alpina del viaje: playa, bosque y cumbres que en enero suelen estar nevadas, todo desde el aparcamiento.</p><p class="notes">~55 min desde Clava. Aparcamientos de pago junto a la playa; el principal estuvo en obras hasta abril de 2026, confirmad cuál está abierto</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Loch+Morlich+Beach" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop minor"><span class="badge badge-off" aria-hidden="true"></span><div class="stop-body"><p class="stop-time">10:40–12:00</p><h3>A9 hacia el sur</h3><p class="desc">Carretera que cruza los Cairngorms y baja por el valle del Tay.</p><p class="why"><b>Por qué parar.</b> Es el tramo largo del día; sin paradas para llegar con tiempo a Stirling.</p><p class="notes">~1 h 20 hasta Dunkeld</p></div></li><li class="stop"><button class="badge" type="button" data-stop="d17-3" aria-label="Ver la parada 3 en el mapa">3</button><div class="stop-body"><p class="stop-time">12:00–12:45</p><h3>Catedral de Dunkeld</h3><p class="desc">Catedral medieval junto al río Tay: la nave está en ruinas y el coro sigue siendo iglesia parroquial.</p><p class="why"><b>Por qué parar.</b> Es una parada tranquila a la orilla del río que parte el último tramo de coche.</p><p class="notes">Invierno 10:00–16:00, última entrada 15:30</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Dunkeld+Cathedral" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop minor"><span class="badge badge-off" aria-hidden="true"></span><div class="stop-body"><p class="stop-time">12:45–13:15</p><h3>Comida rápida en Dunkeld</h3><p class="desc">Pueblo pequeño con cafés junto a la catedral.</p><p class="why"><b>Por qué parar.</b> Es el último sitio cómodo para comer antes de Stirling.</p><p class="notes">Sin reserva</p></div></li><li class="stop"><button class="badge" type="button" data-stop="d17-4" aria-label="Ver la parada 4 en el mapa">4</button><div class="stop-body"><p class="stop-time">14:05–15:20</p><h3>National Wallace Monument</h3><p class="desc">Torre victoriana de 67 m sobre la colina de Abbey Craig, con la espada atribuida a William Wallace y 246 escalones hasta el mirador.</p><p class="why"><b>Por qué parar.</b> Desde arriba se ven el castillo de Stirling y el lugar de la batalla del puente de Stirling (1297), donde Wallace venció a los ingleses.</p><p class="notes">~50 min desde Dunkeld. <strong>Entrad antes de las 15:00</strong> (última entrada 1 h antes del cierre). Confirmad horario de invierno y los 2 días de cierre de enero</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=National+Wallace+Monument" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop minor"><span class="badge badge-off" aria-hidden="true"></span><div class="stop-body"><p class="stop-time">16:15</p><h3>Devolución del coche en el aeropuerto</h3><p class="why"><b>Por qué parar.</b> Termina la parte en coche.</p><p class="notes">~45 min por la M9; tranvía al centro</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Edinburgh+Airport" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li></ol>
 <p class="after">Noche: cena y paseo por el Old Town iluminado.</p>
 </section>
-<section class="day d18" id="d18">
-<header class="dayhead"><h2>Lunes 18</h2><p class="route">Edimburgo a pie</p>
+<section class="panel day d18" id="d18" data-panel="d18" aria-labelledby="h-d18">
+<header class="day-head"><h2 id="h-d18">Lunes 18</h2><p class="day-route">Edimburgo a pie</p>
 <dl class="facts">
 <div><dt>Noche</dt><dd>Edimburgo</dd></div>
 <div><dt>Coche</dt><dd>sin coche</dd></div>
-<div><dt>Luz</dt><dd>de 8:35 a 16:15</dd></div>
+<div><dt>Luz</dt><dd>8:35 a 16:15</dd></div>
 </dl></header>
-<p class="intro">Luz para lo de fuera; museos y visitas guiadas para después de las 17:00.</p>
-<div class="legs d18"><p class="legs-t">Ruta a pie en Google Maps, por tramos</p><ul><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=walking&amp;origin=Calton+Hill%2C+Edinburgh&amp;destination=Edinburgh+Castle&amp;waypoints=Palace+of+Holyroodhouse%7CDean+Village%2C+Edinburgh%7CVictoria+Street%2C+Edinburgh" target="_blank" rel="noopener"><span class="leg-n">Tramo 1</span> Calton Hill → Castillo de Edimburgo<span class="leg-s">3 paradas intermedias</span></a></li><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=walking&amp;origin=Edinburgh+Castle&amp;destination=The+Real+Mary+King%27s+Close&amp;waypoints=Princes+Street+Gardens" target="_blank" rel="noopener"><span class="leg-n">Tramo 2</span> Castillo de Edimburgo → Mary King&#x27;s Close<span class="leg-s">1 parada intermedia</span></a></li></ul></div>
-<ol class="stops"><li class="stop"><div class="when">8:00–9:15</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Calton Hill</h4><p class="desc">Colina en pleno centro con el National Monument, una réplica inacabada del Partenón, y el Nelson Monument.</p><p class="why"><span>Por qué parar:</span> Es la vista clásica de Edimburgo: castillo, Old Town y Arthur&#x27;s Seat de un vistazo, con la luz del amanecer.</p><p class="notes">Escaleras de 5 min desde Princes Street</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Calton+Hill%2C+Edinburgh" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">9:30–11:30</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Holyrood y Royal Mile</h4><p class="desc">El palacio de Holyroodhouse, residencia oficial de la monarquía en Escocia, y la calle que sube hasta el castillo, con sus callejones (closes) y la catedral de St Giles.</p><p class="why"><span>Por qué parar:</span> Es el eje del Old Town: en una mañana se recorre la historia de la ciudad de punta a punta.</p><p class="notes">El palacio puede cerrar por actos oficiales; consultad antes</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Palace+of+Holyroodhouse" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">11:45–12:45</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Dean Village y Water of Leith</h4><p class="desc">Antiguo barrio de molinos junto al río, a pocos minutos de Princes Street.</p><p class="why"><span>Por qué parar:</span> Muestra una cara tranquila y casi de pueblo de la ciudad, muy distinta del Old Town.</p><p class="notes">Paseo urbano de unos 20 min desde el Old Town</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Dean+Village%2C+Edinburgh" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">13:00–14:00</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Grassmarket y Victoria Street</h4><p class="desc">Antigua plaza de mercado bajo el castillo y la calle curva de fachadas de colores que sube hacia la Royal Mile.</p><p class="why"><span>Por qué parar:</span> Es la mejor zona para comer cerca del castillo, y Victoria Street es de las calles más fotografiadas de la ciudad.</p><p class="notes">Comida; Greyfriars Kirkyard al lado</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Victoria+Street%2C+Edinburgh" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">14:15–16:30</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Castillo de Edimburgo</h4><p class="desc">Fortaleza sobre una roca volcánica con las joyas de la corona escocesa (Honours of Scotland), la capilla de St Margaret y las murallas sobre la ciudad.</p><p class="why"><span>Por qué parar:</span> Es el monumento más importante de Escocia y, a esta hora, se ve la puesta de sol desde las murallas.</p><p class="notes">Invierno: 9:30–17:00, última entrada 16:00. <strong>Reservad hora</strong></p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Edinburgh+Castle" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">16:30–17:00</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>Princes Street Gardens</h4><p class="desc">Jardines en el antiguo lago que había bajo el castillo.</p><p class="why"><span>Por qué parar:</span> Desde abajo se ve el castillo iluminado al anochecer.</p><p class="notes">Acceso libre</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=Princes+Street+Gardens" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><div class="when">Desde 17:00</div><span class="num none" aria-hidden="true"></span><div class="body"><h4>National Museum of Scotland, Real Mary King&#x27;s Close o un tour de fantasmas</h4><p class="desc">Museo gratuito de historia escocesa, o callejones del siglo XVII enterrados bajo la Royal Mile.</p><p class="why"><span>Por qué parar:</span> Llenan las horas sin luz con visitas a cubierto.</p><p class="notes">Confirmad horarios de tarde</p><a class="go" href="https://www.google.com/maps/search/?api=1&query=The+Real+Mary+King%27s+Close" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li></ol>
+<p class="lead">Lo de fuera mientras hay luz; museos y visitas guiadas a partir de las 17:00.</p>
+<div class="legs"><h3 class="legs-t">Navegar a pie con Google Maps</h3><ul><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=walking&amp;origin=Calton+Hill%2C+Edinburgh&amp;destination=Edinburgh+Castle&amp;waypoints=Palace+of+Holyroodhouse%7CDean+Village%2C+Edinburgh%7CVictoria+Street%2C+Edinburgh" target="_blank" rel="noopener"><span class="leg-n">Tramo 1</span><span class="leg-r">Calton Hill a Castillo de Edimburgo</span><span class="leg-s">3 paradas intermedias</span></a></li><li><a class="leg" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=walking&amp;origin=Edinburgh+Castle&amp;destination=The+Real+Mary+King%27s+Close&amp;waypoints=Princes+Street+Gardens" target="_blank" rel="noopener"><span class="leg-n">Tramo 2</span><span class="leg-r">Castillo de Edimburgo a Mary King&#x27;s Close</span><span class="leg-s">1 parada intermedia</span></a></li></ul></div>
+<ol class="timeline"><li class="stop"><button class="badge" type="button" data-stop="d18-1" aria-label="Ver la parada 1 en el mapa">1</button><div class="stop-body"><p class="stop-time">8:00–9:15</p><h3>Calton Hill</h3><p class="desc">Colina en pleno centro con el National Monument, una réplica inacabada del Partenón, y el Nelson Monument.</p><p class="why"><b>Por qué parar.</b> Es la vista clásica de Edimburgo: castillo, Old Town y Arthur&#x27;s Seat de un vistazo, con la luz del amanecer.</p><p class="notes">Escaleras de 5 min desde Princes Street</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Calton+Hill%2C+Edinburgh" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d18-2" aria-label="Ver la parada 2 en el mapa">2</button><div class="stop-body"><p class="stop-time">9:30–11:30</p><h3>Holyrood y Royal Mile</h3><p class="desc">El palacio de Holyroodhouse, residencia oficial de la monarquía en Escocia, y la calle que sube hasta el castillo, con sus callejones (closes) y la catedral de St Giles.</p><p class="why"><b>Por qué parar.</b> Es el eje del Old Town: en una mañana se recorre la historia de la ciudad de punta a punta.</p><p class="notes">El palacio puede cerrar por actos oficiales; consultad antes</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Palace+of+Holyroodhouse" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d18-3" aria-label="Ver la parada 3 en el mapa">3</button><div class="stop-body"><p class="stop-time">11:45–12:45</p><h3>Dean Village y Water of Leith</h3><p class="desc">Antiguo barrio de molinos junto al río, a pocos minutos de Princes Street.</p><p class="why"><b>Por qué parar.</b> Muestra una cara tranquila y casi de pueblo de la ciudad, muy distinta del Old Town.</p><p class="notes">Paseo urbano de unos 20 min desde el Old Town</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Dean+Village%2C+Edinburgh" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d18-4" aria-label="Ver la parada 4 en el mapa">4</button><div class="stop-body"><p class="stop-time">13:00–14:00</p><h3>Grassmarket y Victoria Street</h3><p class="desc">Antigua plaza de mercado bajo el castillo y la calle curva de fachadas de colores que sube hacia la Royal Mile.</p><p class="why"><b>Por qué parar.</b> Es la mejor zona para comer cerca del castillo, y Victoria Street es de las calles más fotografiadas de la ciudad.</p><p class="notes">Comida; Greyfriars Kirkyard al lado</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Victoria+Street%2C+Edinburgh" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d18-5" aria-label="Ver la parada 5 en el mapa">5</button><div class="stop-body"><p class="stop-time">14:15–16:30</p><h3>Castillo de Edimburgo</h3><p class="desc">Fortaleza sobre una roca volcánica con las joyas de la corona escocesa (Honours of Scotland), la capilla de St Margaret y las murallas sobre la ciudad.</p><p class="why"><b>Por qué parar.</b> Es el monumento más importante de Escocia y, a esta hora, se ve la puesta de sol desde las murallas.</p><p class="notes">Invierno: 9:30–17:00, última entrada 16:00. <strong>Reservad hora</strong></p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Edinburgh+Castle" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d18-6" aria-label="Ver la parada 6 en el mapa">6</button><div class="stop-body"><p class="stop-time">16:30–17:00</p><h3>Princes Street Gardens</h3><p class="desc">Jardines en el antiguo lago que había bajo el castillo.</p><p class="why"><b>Por qué parar.</b> Desde abajo se ve el castillo iluminado al anochecer.</p><p class="notes">Acceso libre</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=Princes+Street+Gardens" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li><li class="stop"><button class="badge" type="button" data-stop="d18-7" aria-label="Ver la parada 7 en el mapa">7</button><div class="stop-body"><p class="stop-time">Desde 17:00</p><h3>National Museum of Scotland, Real Mary King&#x27;s Close o un tour de fantasmas</h3><p class="desc">Museo gratuito de historia escocesa, o callejones del siglo XVII enterrados bajo la Royal Mile.</p><p class="why"><b>Por qué parar.</b> Llenan las horas sin luz con visitas a cubierto.</p><p class="notes">Confirmad horarios de tarde</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=The+Real+Mary+King%27s+Close" target="_blank" rel="noopener">Abrir en Google Maps</a></div></li></ol>
+
 </section>
-<section id="antes">
-<h2>Antes de viajar</h2>
-<p class="intro">Reservas y comprobaciones que conviene cerrar antes del 14 de enero. Las marcas se guardan solo en este móvil o navegador.</p>
-<ul class="check"><li><label><input type="checkbox" id="c-urquhart"><span>Reservar entrada y aparcamiento del castillo de Urquhart<span class="when-tag">día 16</span></span></label></li><li><label><input type="checkbox" id="c-urquhart-cafe"><span>Confirmar el horario de invierno del café de Urquhart<span class="when-tag">día 16</span></span></label></li><li><label><input type="checkbox" id="c-inverness-castle"><span>Reservar el Inverness Castle Experience y confirmar su horario de invierno<span class="when-tag">día 16</span></span></label></li><li><label><input type="checkbox" id="c-morlich"><span>Confirmar qué aparcamiento de Loch Morlich está abierto<span class="when-tag">día 17</span></span></label></li><li><label><input type="checkbox" id="c-wallace"><span>Opción B: confirmar el horario del Wallace Monument y que no cierre por mantenimiento<span class="when-tag">día 17</span></span></label></li><li><label><input type="checkbox" id="c-edinburgh-castle"><span>Reservar hora en el castillo de Edimburgo, hacia las 14:15<span class="when-tag">día 18</span></span></label></li><li><label><input type="checkbox" id="c-tram"><span>Comprobar el primer tranvía al aeropuerto o reservar taxi<span class="when-tag">día 19</span></span></label></li></ul>
+<section class="panel" id="preparativos" data-panel="preparativos" aria-labelledby="h-prep">
+<h2 class="sec" id="h-prep">Antes de viajar</h2>
+<p class="sub">Reservas y comprobaciones para cerrar antes del 14 de enero. Las marcas se guardan solo en tu navegador.</p>
+<ul class="check"><li><label><input type="checkbox" id="c-urquhart"><span>Reservar entrada y aparcamiento del castillo de Urquhart<small>Día 16</small></span></label></li><li><label><input type="checkbox" id="c-urquhart-cafe"><span>Confirmar el horario de invierno del café de Urquhart<small>Día 16</small></span></label></li><li><label><input type="checkbox" id="c-inverness-castle"><span>Reservar el Inverness Castle Experience y confirmar su horario de invierno<small>Día 16</small></span></label></li><li><label><input type="checkbox" id="c-morlich"><span>Confirmar qué aparcamiento de Loch Morlich está abierto<small>Día 17</small></span></label></li><li><label><input type="checkbox" id="c-wallace"><span>Confirmar el horario de invierno del Wallace Monument y que no cierre por mantenimiento<small>Día 17</small></span></label></li><li><label><input type="checkbox" id="c-edinburgh-castle"><span>Reservar hora en el castillo de Edimburgo, hacia las 14:15<small>Día 18</small></span></label></li><li><label><input type="checkbox" id="c-tram"><span>Comprobar el primer tranvía al aeropuerto o reservar taxi<small>Día 19</small></span></label></li></ul>
+<h2 class="sec">Consejos prácticos</h2>
+<dl class="tips"><div><dt>Carreteras</dt><dd>En enero puede haber nieve o hielo en Rannoch Moor (A82) y en el puerto de Drumochter (A9). Mirad Traffic Scotland y el parte del tiempo cada mañana. Se conduce por la izquierda.</dd></div><div><dt>Sin cobertura</dt><dd>En tramos como Rannoch Moor o Glencoe el móvil puede quedarse sin datos. Descargad la zona en Google Maps antes de salir.</dd></div><div><dt>Comidas</dt><dd>En invierno muchos cafés rurales cierran pronto o algunos días. Llevad algo de picar en el coche.</dd></div><div><dt>Coche</dt><dd>Recogida en el aeropuerto el 15 a primera hora; devolución el domingo 17 por la tarde en el aeropuerto.</dd></div><div><dt>Vuelo del 19</dt><dd>Si sale muy temprano, comprobad el primer tranvía al aeropuerto o reservad taxi (25–30 min desde el centro).</dd></div><div><dt>Ropa</dt><dd>Máximas de unos 6 °C y lluvia frecuente. Impermeable y calzado con buena suela para suelos mojados.</dd></div></dl>
+<h2 class="sec">Fuentes</h2>
+<ul class="sources"><li><a href="https://www.historicenvironment.scot/visit-a-place/places/urquhart-castle/access/" target="_blank" rel="noopener">Horario de Urquhart Castle (Historic Environment Scotland)</a></li><li><a href="https://www.nts.org.uk/visit/places/glenfinnan-monument/planning-your-visit" target="_blank" rel="noopener">Glenfinnan: planificar la visita (NTS)</a></li><li><a href="https://edinburghcastle.scot/visit/opening-hours" target="_blank" rel="noopener">Horario del castillo de Edimburgo</a></li><li><a href="https://westcoastrailways.co.uk" target="_blank" rel="noopener">The Jacobite, temporada 2027 (West Coast Railways)</a></li><li><a href="https://jacobite.co.uk/tours/contemplation" target="_blank" rel="noopener">Cruceros por el Lago Ness (Jacobite Cruises)</a></li><li><a href="https://www.nationalwallacemonument.com/plan-your-visit/faqs/" target="_blank" rel="noopener">National Wallace Monument: preguntas frecuentes</a></li><li><a href="https://historicenvironment.scot/about-us/news/dunkeld-cathedral-grounds-reopen-to-the-public" target="_blank" rel="noopener">Catedral de Dunkeld: horario de invierno (HES)</a></li><li><a href="https://www.parksandgardens.org/places/old-inverlochy-castle" target="_blank" rel="noopener">Old Inverlochy Castle: acceso (Parks &amp; Gardens UK)</a></li><li><a href="https://www.visitscotland.org/news/inverness-castle-experience" target="_blank" rel="noopener">Inverness Castle Experience: apertura (VisitScotland)</a></li><li><a href="https://forestryandland.gov.scot/loch-morlich-beach" target="_blank" rel="noopener">Loch Morlich Beach (Forestry and Land Scotland)</a></li><li><a href="https://weather2travel.com/scotland/fort-william/january/?Units=1" target="_blank" rel="noopener">Orto y ocaso en Fort William en enero (weather2travel)</a></li><li><a href="https://www.whereandwhen.net/when/europe/united-kingdom/inverness/month/january/" target="_blank" rel="noopener">Orto y ocaso en Inverness en enero (whereandwhen)</a></li><li><a href="https://openfreemap.org" target="_blank" rel="noopener">Mapa: OpenFreeMap y MapLibre, con datos de OpenStreetMap</a></li></ul>
 </section>
-<section id="consejos">
-<h2>Consejos prácticos</h2>
-<dl class="tips"><dt>Carreteras</dt><dd>En enero puede haber nieve o hielo en Rannoch Moor (A82) y en el puerto de Drumochter (A9). Mirad Traffic Scotland y el parte del tiempo cada mañana. Se conduce por la izquierda.</dd><dt>Comidas</dt><dd>En invierno muchos cafés rurales cierran pronto o algunos días. Llevad algo de picar en el coche.</dd><dt>Coche</dt><dd>Recogida en el aeropuerto el 15 a primera hora; devolución el domingo 17 por la tarde en el aeropuerto, que es la opción más sencilla en domingo.</dd><dt>Vuelo del 19</dt><dd>Si sale muy temprano, comprobad el primer tranvía al aeropuerto o reservad taxi (25–30 min desde el centro).</dd><dt>Ropa</dt><dd>Máximas de unos 6 °C y lluvia frecuente. Impermeable y calzado con buena suela para suelos mojados.</dd><dt>Sin cobertura</dt><dd>En tramos como Rannoch Moor o Glencoe el móvil puede quedarse sin datos. Descargad el mapa de la zona en Google Maps antes de salir.</dd></dl>
-</section>
-<section id="fuentes">
-<h2>Fuentes</h2>
-<ul class="sources"><li><a href="https://www.historicenvironment.scot/visit-a-place/places/urquhart-castle/access/" target="_blank" rel="noopener">Horario de Urquhart Castle (Historic Environment Scotland)</a></li><li><a href="https://www.nts.org.uk/visit/places/glenfinnan-monument/planning-your-visit" target="_blank" rel="noopener">Glenfinnan: planificar la visita (NTS)</a></li><li><a href="https://edinburghcastle.scot/visit/opening-hours" target="_blank" rel="noopener">Horario del castillo de Edimburgo</a></li><li><a href="https://westcoastrailways.co.uk" target="_blank" rel="noopener">The Jacobite, temporada 2027 (West Coast Railways)</a></li><li><a href="https://jacobite.co.uk/tours/contemplation" target="_blank" rel="noopener">Cruceros por el Lago Ness (Jacobite Cruises)</a></li><li><a href="https://www.nationalwallacemonument.com/plan-your-visit/faqs/" target="_blank" rel="noopener">National Wallace Monument: preguntas frecuentes</a></li><li><a href="https://historicenvironment.scot/about-us/news/dunkeld-cathedral-grounds-reopen-to-the-public" target="_blank" rel="noopener">Catedral de Dunkeld: horario de invierno (HES)</a></li><li><a href="https://www.parksandgardens.org/places/old-inverlochy-castle" target="_blank" rel="noopener">Old Inverlochy Castle: acceso (Parks &amp; Gardens UK)</a></li><li><a href="https://www.visitscotland.org/news/inverness-castle-experience" target="_blank" rel="noopener">Inverness Castle Experience: apertura (VisitScotland)</a></li><li><a href="https://sobt.co.uk/?p=246" target="_blank" rel="noopener">Queen&#x27;s View: acceso</a></li><li><a href="https://forestryandland.gov.scot/loch-morlich-beach" target="_blank" rel="noopener">Loch Morlich Beach (Forestry and Land Scotland)</a></li><li><a href="https://pitlochry-scotland.co.uk/local-walks/pitlochry-dam-and-fish-ladder-walk.php" target="_blank" rel="noopener">Presa y escala de salmones de Pitlochry</a></li><li><a href="https://weather2travel.com/scotland/fort-william/january/?Units=1" target="_blank" rel="noopener">Orto y ocaso en Fort William en enero (weather2travel)</a></li><li><a href="https://www.whereandwhen.net/when/europe/united-kingdom/inverness/month/january/" target="_blank" rel="noopener">Orto y ocaso en Inverness en enero (whereandwhen)</a></li></ul>
-</section>
+<p class="foot">Actualizado el 19 de diciembre de 2026. Horarios orientativos: confirmadlos antes de ir.</p>
 </main>
-<footer class="wrap">Actualizado el 19 de diciembre de 2026. Horarios orientativos: confirmadlos antes de ir.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
 <script>
-(function(){var KEY='turas-mor-checklist';var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-document.querySelectorAll('.check input').forEach(function(cb){cb.checked=!!st[cb.id];cb.addEventListener('change',function(){st[cb.id]=cb.checked;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}})})})();
+(function(){
+  document.documentElement.classList.add('js');
+  var DATA = {"days": [{"id": "d15", "label": "Viernes 15", "stops": [{"id": "d15-1", "n": 1, "name": "The Kelpies (Falkirk)", "time": "8:30–9:15", "lat": 56.0196, "lon": -3.7553, "url": "https://www.google.com/maps/search/?api=1&query=The+Kelpies%2C+Falkirk"}, {"id": "d15-2", "n": 2, "name": "Loch Lubnaig y Falls of Leny", "time": "10:15–10:45", "lat": 56.2468, "lon": -4.2442, "url": "https://www.google.com/maps/search/?api=1&query=Falls+of+Leny%2C+Callander"}, {"id": "d15-3", "n": 3, "name": "Falls of Dochart (Killin)", "time": "11:00–11:30", "lat": 56.4645, "lon": -4.3193, "url": "https://www.google.com/maps/search/?api=1&query=Falls+of+Dochart%2C+Killin"}, {"id": "d15-4", "n": 4, "name": "Tyndrum", "time": "12:00–12:45", "lat": 56.435, "lon": -4.713, "url": "https://www.google.com/maps/search/?api=1&query=Tyndrum"}, {"id": "d15-5", "n": 5, "name": "Loch Tulla y Rannoch Moor", "time": "13:00–13:30", "lat": 56.5413, "lon": -4.7739, "url": "https://www.google.com/maps/search/?api=1&query=Loch+Tulla+Viewpoint"}, {"id": "d15-6", "n": 6, "name": "Buachaille Etive Mòr", "time": "13:45–14:15", "lat": 56.66, "lon": -4.884, "url": "https://www.google.com/maps/search/?api=1&query=Buachaille+Etive+Mor%2C+Glencoe"}, {"id": "d15-7", "n": 7, "name": "Three Sisters", "time": "14:30–15:00", "lat": 56.6687, "lon": -4.998, "url": "https://www.google.com/maps/search/?api=1&query=Three+Sisters+Viewpoint%2C+Glencoe"}, {"id": "d15-8", "n": 8, "name": "Pueblo de Glencoe y Loch Leven", "time": "15:15–15:50", "lat": 56.683, "lon": -5.102, "url": "https://www.google.com/maps/search/?api=1&query=Glencoe+village"}, {"id": "d15-9", "n": 9, "name": "Old Inverlochy Castle (Fort William)", "time": "16:15", "lat": 56.8323, "lon": -5.0823, "url": "https://www.google.com/maps/search/?api=1&query=Old+Inverlochy+Castle%2C+Fort+William"}], "line": [[-3.3725, 55.95], [-3.7553, 56.0196], [-4.2442, 56.2468], [-4.3193, 56.4645], [-4.713, 56.435], [-4.7739, 56.5413], [-4.884, 56.66], [-4.998, 56.6687], [-5.102, 56.683], [-5.0823, 56.8323], [-5.1052, 56.8198]]}, {"id": "d16", "label": "Sábado 16", "stops": [{"id": "d16-1", "n": 1, "name": "Neptune's Staircase (Banavie)", "time": "8:00", "lat": 56.8462, "lon": -5.0866, "url": "https://www.google.com/maps/search/?api=1&query=Neptune%27s+Staircase%2C+Banavie"}, {"id": "d16-2", "n": 2, "name": "Glenfinnan", "time": "8:40–10:00", "lat": 56.8719, "lon": -5.4365, "url": "https://www.google.com/maps/search/?api=1&query=Glenfinnan+Visitor+Centre"}, {"id": "d16-3", "n": 3, "name": "Commando Memorial (Spean Bridge)", "time": "10:45–10:55", "lat": 56.8946, "lon": -4.9363, "url": "https://www.google.com/maps/search/?api=1&query=Commando+Memorial%2C+Spean+Bridge"}, {"id": "d16-4", "n": 4, "name": "Fort Augustus", "time": "11:30–11:50", "lat": 57.145, "lon": -4.681, "url": "https://www.google.com/maps/search/?api=1&query=Fort+Augustus+Locks"}, {"id": "d16-5", "n": 5, "name": "Castillo de Urquhart", "time": "12:25–13:45", "lat": 57.3241, "lon": -4.4419, "url": "https://www.google.com/maps/search/?api=1&query=Urquhart+Castle"}, {"id": "d16-6", "n": 6, "name": "Inverness con luz", "time": "14:15–16:10", "lat": 57.466, "lon": -4.233, "url": "https://www.google.com/maps/search/?api=1&query=Ness+Islands%2C+Inverness"}, {"id": "d16-7", "n": 7, "name": "Inverness Castle Experience, Victorian Market y pubs", "time": "Desde 16:10", "lat": 57.4764, "lon": -4.2265, "url": "https://www.google.com/maps/search/?api=1&query=Inverness+Castle+Experience"}], "line": [[-5.1052, 56.8198], [-5.0866, 56.8462], [-5.4365, 56.8719], [-4.9363, 56.8946], [-4.681, 57.145], [-4.4419, 57.3241], [-4.233, 57.466], [-4.2265, 57.4764]]}, {"id": "d17", "label": "Domingo 17", "stops": [{"id": "d17-1", "n": 1, "name": "Clava Cairns", "time": "8:30–9:00", "lat": 57.4735, "lon": -4.0742, "url": "https://www.google.com/maps/search/?api=1&query=Clava+Cairns"}, {"id": "d17-2", "n": 2, "name": "Loch Morlich (Glenmore)", "time": "9:55–10:40", "lat": 57.1663, "lon": -3.7039, "url": "https://www.google.com/maps/search/?api=1&query=Loch+Morlich+Beach"}, {"id": "d17-3", "n": 3, "name": "Catedral de Dunkeld", "time": "12:00–12:45", "lat": 56.5655, "lon": -3.5887, "url": "https://www.google.com/maps/search/?api=1&query=Dunkeld+Cathedral"}, {"id": "d17-4", "n": 4, "name": "National Wallace Monument", "time": "14:05–15:20", "lat": 56.1388, "lon": -3.918, "url": "https://www.google.com/maps/search/?api=1&query=National+Wallace+Monument"}], "line": [[-4.2247, 57.4778], [-4.0742, 57.4735], [-3.7039, 57.1663], [-3.5887, 56.5655], [-3.918, 56.1388], [-3.3725, 55.95]]}, {"id": "d18", "label": "Lunes 18", "stops": [{"id": "d18-1", "n": 1, "name": "Calton Hill", "time": "8:00–9:15", "lat": 55.9555, "lon": -3.1826, "url": "https://www.google.com/maps/search/?api=1&query=Calton+Hill%2C+Edinburgh"}, {"id": "d18-2", "n": 2, "name": "Holyrood y Royal Mile", "time": "9:30–11:30", "lat": 55.9527, "lon": -3.1722, "url": "https://www.google.com/maps/search/?api=1&query=Palace+of+Holyroodhouse"}, {"id": "d18-3", "n": 3, "name": "Dean Village y Water of Leith", "time": "11:45–12:45", "lat": 55.9525, "lon": -3.218, "url": "https://www.google.com/maps/search/?api=1&query=Dean+Village%2C+Edinburgh"}, {"id": "d18-4", "n": 4, "name": "Grassmarket y Victoria Street", "time": "13:00–14:00", "lat": 55.9474, "lon": -3.196, "url": "https://www.google.com/maps/search/?api=1&query=Victoria+Street%2C+Edinburgh"}, {"id": "d18-5", "n": 5, "name": "Castillo de Edimburgo", "time": "14:15–16:30", "lat": 55.9486, "lon": -3.1999, "url": "https://www.google.com/maps/search/?api=1&query=Edinburgh+Castle"}, {"id": "d18-6", "n": 6, "name": "Princes Street Gardens", "time": "16:30–17:00", "lat": 55.9505, "lon": -3.201, "url": "https://www.google.com/maps/search/?api=1&query=Princes+Street+Gardens"}, {"id": "d18-7", "n": 7, "name": "National Museum of Scotland, Real Mary King's Close o un tour de fantasmas", "time": "Desde 17:00", "lat": 55.95, "lon": -3.1905, "url": "https://www.google.com/maps/search/?api=1&query=The+Real+Mary+King%27s+Close"}], "line": [[-3.1826, 55.9555], [-3.1722, 55.9527], [-3.218, 55.9525], [-3.196, 55.9474], [-3.1999, 55.9486], [-3.201, 55.9505], [-3.1905, 55.95]]}], "nights": [{"label": "Noche 14: aeropuerto de Edimburgo", "lat": 55.95, "lon": -3.3725}, {"label": "Noche 15: Fort William", "lat": 56.8198, "lon": -5.1052}, {"label": "Noche 16: Inverness", "lat": 57.4778, "lon": -4.2247}, {"label": "Noches 17 y 18: Edimburgo", "lat": 55.9533, "lon": -3.1883}]};
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var css = getComputedStyle(document.documentElement);
+  function col(id){ return css.getPropertyValue('--' + id).trim(); }
+
+  /* pestañas */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  function show(id, push){
+    if (!document.getElementById(id) || !document.querySelector('[data-panel="' + id + '"]')) id = 'resumen';
+    panels.forEach(function(p){ p.classList.toggle('on', p.dataset.panel === id); });
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', t.dataset.tab === id ? 'true' : 'false'); });
+    if (push) history.replaceState(null, '', '#' + id);
+    focusMap(id);
+  }
+  function toTop(){
+    /* en ordenador, al principio del contenido; en el móvil, al mapa, que acaba de cambiar */
+    var y = window.innerWidth > 980 ? 0 : document.querySelector('.mapcol').getBoundingClientRect().top + window.scrollY - 52;
+    window.scrollTo({top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth'});
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(e){ e.preventDefault(); show(t.dataset.tab, true); toTop(); }); });
+  document.querySelectorAll('[data-go]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); show(a.dataset.go, true); toTop(); }); });
+
+  /* lista de comprobación */
+  var KEY = 'turas-mor-checklist', st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  document.querySelectorAll('.check input').forEach(function(cb){
+    cb.checked = !!st[cb.id];
+    cb.addEventListener('change', function(){ st[cb.id] = cb.checked; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} });
+  });
+
+  /* mapa */
+  var map = null, ready = false, pending = null, MK = {}, msg = document.getElementById('map-msg');
+  function boundsOf(points){
+    var b = new maplibregl.LngLatBounds();
+    points.forEach(function(p){ b.extend(p); });
+    return b;
+  }
+  function allPoints(){
+    var pts = [];
+    DATA.days.forEach(function(d){ d.line.forEach(function(p){ pts.push(p); }); });
+    return pts;
+  }
+  function focusMap(id){
+    if (!ready) { pending = id; return; }
+    var day = DATA.days.filter(function(d){ return d.id === id; })[0];
+    Object.keys(MK).forEach(function(k){ MK[k].el.classList.toggle('dim', !!day && MK[k].day !== id); });
+    DATA.days.forEach(function(d){ map.setPaintProperty('line-' + d.id, 'line-opacity', !day || d.id === id ? 0.9 : 0.15); });
+    var pts = day ? day.line : allPoints();
+    var pad = window.innerWidth > 980 ? 60 : 36;
+    map.fitBounds(boundsOf(pts), {padding: {top: pad, bottom: pad + (window.innerWidth > 980 ? 70 : 80), left: pad, right: pad}, maxZoom: 13.5, duration: reduce ? 0 : 900});
+  }
+  function goStop(id){
+    var m = MK[id]; if (!m || !ready) return;
+    if (window.innerWidth <= 980) document.querySelector('.mapcol').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'});
+    map.flyTo({center: m.ll, zoom: Math.max(map.getZoom(), 11), duration: reduce ? 0 : 900});
+    Object.keys(MK).forEach(function(k){ var p = MK[k].marker.getPopup(); if (k !== id && p.isOpen()) p.remove(); });
+    if (!m.marker.getPopup().isOpen()) m.marker.togglePopup();
+  }
+  document.querySelectorAll('.badge[data-stop]').forEach(function(b){ b.addEventListener('click', function(){ goStop(b.dataset.stop); }); });
+
+  function popup(title, sub, url){
+    var box = document.createElement('div');
+    var t = document.createElement('b'); t.textContent = title; box.appendChild(t);
+    if (sub) { var s = document.createElement('span'); s.textContent = sub; box.appendChild(s); }
+    if (url) { box.appendChild(document.createElement('br')); var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Abrir en Google Maps'; box.appendChild(a); }
+    return new maplibregl.Popup({offset: 16, maxWidth: '260px'}).setDOMContent(box);
+  }
+
+  try {
+    if (typeof maplibregl === 'undefined') throw new Error('no maplibre');
+    map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://tiles.openfreemap.org/styles/' + (dark ? 'dark' : 'positron'),
+      bounds: boundsOf(allPoints()), fitBoundsOptions: {padding: 40},
+      attributionControl: {compact: true}, cooperativeGestures: window.innerWidth <= 980
+    });
+    map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
+    map.on('load', function(){
+      DATA.days.forEach(function(d){
+        map.addSource('line-' + d.id, {type: 'geojson', data: {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: d.line}}});
+        map.addLayer({id: 'line-' + d.id, type: 'line', source: 'line-' + d.id,
+          layout: {'line-cap': 'round', 'line-join': 'round'},
+          paint: {'line-color': col(d.id), 'line-width': 3, 'line-opacity': 0.9, 'line-dasharray': [2, 1.6]}});
+      });
+      DATA.nights.forEach(function(n){
+        var el = document.createElement('div'); el.className = 'mk-night'; el.title = n.label;
+        new maplibregl.Marker({element: el}).setLngLat([n.lon, n.lat]).setPopup(popup(n.label, '', null)).addTo(map);
+      });
+      DATA.days.forEach(function(d){
+        d.stops.forEach(function(s){
+          var el = document.createElement('button'); el.type = 'button'; el.className = 'mk'; el.textContent = s.n;
+          el.style.setProperty('--c', col(d.id)); el.setAttribute('aria-label', d.label + ', parada ' + s.n + ': ' + s.name);
+          var mk = new maplibregl.Marker({element: el}).setLngLat([s.lon, s.lat]).setPopup(popup(s.n + '. ' + s.name, ' ' + d.label + ', ' + s.time, s.url)).addTo(map);
+          MK[s.id] = {marker: mk, el: el, day: d.id, ll: [s.lon, s.lat]};
+        });
+      });
+      ready = true;
+      focusMap(pending || currentTab());
+    });
+    map.on('error', function(e){ if (!ready && msg) { msg.hidden = false; } });
+  } catch (e) {
+    if (msg) msg.hidden = false;
+  }
+
+  function currentTab(){ var h = location.hash.replace('#', ''); return document.querySelector('[data-panel="' + h + '"]') ? h : 'resumen'; }
+  show(currentTab(), false);
+})();
 </script>
 </body>
 </html>
