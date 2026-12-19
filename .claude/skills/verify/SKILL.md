@@ -7,7 +7,7 @@ description: Comprueba que la página del viaje funciona de verdad desde un clon
 
 1. Instalar lo necesario (una vez por máquina):
    ```bash
-   python3 -m pip install pytest playwright
+   python3 -m pip install -r tests/requirements.txt
    python3 -m playwright install chromium
    ```
 2. Comprobación completa (la misma que ejecuta la pipeline):

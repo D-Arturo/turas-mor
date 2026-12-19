@@ -12,7 +12,7 @@ Itinerario de un viaje en grupo a Escocia (14–19 de enero de 2027), publicado 
 
 ## Cómo trabajamos
 
-- Se sube directo a `main`, sin pull requests. Como nadie revisa los cambios, los tests son la única revisión: cada regla nueva del itinerario lleva el suyo.
+- Se sube directo a `main`, sin pull requests. Como nadie revisa los cambios, los tests son la única revisión: cada regla nueva se escribe como escenario en `specs/`, en palabras que entienda cualquiera del grupo, y su ejecución va aparte, en `tests/`.
 - `bash scripts/check.sh` ejecuta todos los tests. Un cambio está terminado cuando está en `main` y la pipeline en verde; si se rompe, arreglarla va primero, porque mientras tanto nada llega al grupo.
 - Si cambia el itinerario, actualiza `UPDATED` en `build.py`: es la fecha que ve el grupo.
 - El repositorio y la página son públicos: no incluyas nombres de alojamientos, reservas ni datos personales.

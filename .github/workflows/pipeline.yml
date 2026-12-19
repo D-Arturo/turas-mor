@@ -28,7 +28,7 @@ jobs:
           node-version: "22"
       - name: Instalar pytest y el navegador de los tests de la página
         run: |
-          pip install pytest playwright
+          pip install -r tests/requirements.txt
           python -m playwright install --with-deps chromium
       - name: Comprobación completa (scripts/check.sh)
         run: bash scripts/check.sh 2>&1 | tee pytest.log; exit ${PIPESTATUS[0]}

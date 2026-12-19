@@ -19,6 +19,6 @@ fi
 echo "$n" > "$COUNTER"
 {
   echo "scripts/check.sh falla (intento $n de 3). Arréglalo antes de terminar:"
-  echo "$out" | grep -E "^(FAILED|ERROR)|^E |Falta|ha fallado" | head -40
+  echo "$out" | grep -E "^(FAILED|ERROR)|^E |Falta" | head -40
 } >&2
 exit 2
