@@ -1,0 +1,98 @@
+name: Pipeline
+
+# Trabajo directo sobre main: cada push se prueba y, solo si todo pasa, se publica.
+# Si algo falla, la página sigue con la última versión buena y se abre un aviso «Pipeline roto en main».
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pipeline-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests del itinerario
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar pytest
+        run: pip install pytest
+      - name: Ejecutar tests
+        run: python -m pytest -q --tb=short -rf 2>&1 | tee pytest.log; exit ${PIPESTATUS[0]}
+      - name: Resumen de fallos
+        if: failure()
+        run: |
+          {
+            echo "## Tests fallidos: revisar antes de nada"
+            echo
+            echo '```'
+            grep -E "^(FAILED|ERROR)|AssertionError|^E " pytest.log | head -60
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publicar:
+    name: Publicar en GitHub Pages
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generar la página
+        run: |
+          python build.py
+          mkdir -p _site
+          cp index.html _site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  aviso:
+    name: Abrir o cerrar el aviso de pipeline roto
+    needs: [tests, publicar]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Pipeline roto en main
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Abrir o actualizar el aviso si algo ha fallado
+        if: needs.tests.result != 'success' || needs.publicar.result != 'success'
+        run: |
+          STAGE="los tests"; [ "${{ needs.tests.result }}" = "success" ] && STAGE="la publicación"
+          BODY="Ha fallado ${STAGE} con el commit ${GITHUB_SHA::7}.
+
+          La página sigue mostrando la última versión que pasó los tests.
+
+          Qué revisar: ${RUN_URL}"
+          NUM=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+          if [ -n "$NUM" ]; then gh issue comment "$NUM" --body "$BODY"; else gh issue create --title "$TITLE" --body "$BODY"; fi
+      - name: Cerrar el aviso cuando todo vuelve a estar en verde
+        if: needs.tests.result == 'success' && needs.publicar.result == 'success'
+        run: |
+          NUM=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number')
+          if [ -n "$NUM" ]; then gh issue close "$NUM" --comment "Arreglado: la pipeline vuelve a estar en verde (${GITHUB_SHA::7}). ${RUN_URL}"; fi
