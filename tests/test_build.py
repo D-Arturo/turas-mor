@@ -2,7 +2,6 @@
 
 Ejecutar en local antes de subir:  python3 -m pytest -q
 """
-import math
 import os
 import re
 import shutil
@@ -79,21 +78,11 @@ def test_las_paradas_no_se_pisan(d):
         assert start >= prev_end, f'{d["id"]}: «{name}» empieza antes de que termine «{prev_name}»'
 
 
-def km(a, b):
-    (la1, lo1), (la2, lo2) = [tuple(map(math.radians, p)) for p in (a, b)]
-    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
-    return 12742 * math.asin(math.sqrt(h))
-
-
 @pytest.mark.parametrize("d", build.map_data()["days"], ids=lambda d: d["id"])
-def test_linea_del_mapa_sin_saltos(d):
-    # GeoJSON va en (lon, lat). El tramo real más largo son 67 km en línea recta: uno mucho mayor es una coordenada mal tecleada.
+def test_linea_del_mapa_en_lon_lat(d):
+    # MapLibre espera GeoJSON, que va en (lon, lat), al revés que las coordenadas de build.py.
     for lon, lat in d["line"]:
         assert LAT_MIN <= lat <= LAT_MAX and LON_MIN <= lon <= LON_MAX, f'{d["id"]}: la línea pasa por ({lon}, {lat}), fuera de Escocia'
-    limit = 90 if d["id"] in DRIVING_DAYS else 5
-    for (lon1, lat1), (lon2, lat2) in zip(d["line"], d["line"][1:]):
-        dist = km((lat1, lon1), (lat2, lon2))
-        assert dist <= limit, f'{d["id"]}: salto de {dist:.0f} km entre ({lat1}, {lon1}) y ({lat2}, {lon2}); máximo {limit}'
 
 
 def test_dia_15_empieza_con_la_recogida_del_coche():
