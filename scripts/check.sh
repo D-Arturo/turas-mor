@@ -1,14 +1,26 @@
 #!/usr/bin/env bash
 # Comprobación completa del proyecto. La usan la pipeline y el hook Stop de Claude.
-# Funciona desde un clon limpio con Python 3 y pytest (node es opcional: si está, se revisa el JavaScript).
+# Funciona desde un clon limpio con Python 3 y pytest. Sin node o sin playwright se saltan sus tests y se avisa;
+# en la pipeline están los dos.
 # Sale con 0 si todo pasa y con 1 si algo falla.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-if ! python3 -c "import pytest" 2>/dev/null; then
-  echo "Falta pytest: python3 -m pip install pytest" >&2
+# En Windows, python3 puede ser solo el alias de Microsoft Store: se usa el primero que arranque de verdad.
+PY=()
+for candidate in "python3" "py -3" "python"; do
+  read -ra cmd <<< "$candidate"
+  if "${cmd[@]}" -c "import sys; sys.exit(sys.version_info[0] != 3)" >/dev/null 2>&1; then PY=("${cmd[@]}"); break; fi
+done
+if [ "${#PY[@]}" -eq 0 ]; then
+  echo "Falta Python 3: no funciona python3, py -3 ni python" >&2
   exit 1
 fi
 
-python3 build.py >/dev/null || { echo "build.py ha fallado" >&2; exit 1; }
-python3 -m pytest -q --tb=short -rf
+if ! "${PY[@]}" -c "import pytest" 2>/dev/null; then
+  echo "Falta pytest: ${PY[*]} -m pip install pytest" >&2
+  exit 1
+fi
+
+# No se ejecuta build.py aquí: regeneraría index.html y taparía justo lo que comprueba test_index_html_al_dia.
+"${PY[@]}" -m pytest -q --tb=short -rfs

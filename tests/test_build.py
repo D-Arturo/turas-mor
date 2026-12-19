@@ -2,12 +2,14 @@
 
 Ejecutar en local antes de subir:  python3 -m pytest -q
 """
+import math
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from html import unescape
 from urllib.parse import urlparse, parse_qs
 
 import pytest
@@ -32,6 +34,8 @@ def all_points():
         for key in ("start", "end"):
             if d.get(key):
                 yield f'{d["id"]}: {key}', d[key][2]
+        if d.get("end_point"):
+            yield f'{d["id"]}: end_point', d["end_point"]
     for n in build.NIGHTS:
         yield n["label"], (n["lat"], n["lon"])
 
@@ -64,6 +68,34 @@ def test_horas_en_orden(d):
         assert cur >= prev, f'{d["id"]}: «{name}» empieza antes que «{prev_name}», la parada anterior'
 
 
+@pytest.mark.parametrize("d", build.DAYS, ids=lambda d: d["id"])
+def test_las_paradas_no_se_pisan(d):
+    spans = []
+    for s in d["stops"]:
+        hours = [int(h) * 60 + int(m) for h, m in re.findall(r"(\d{1,2}):(\d{2})", s[0])]
+        assert hours[-1] >= hours[0], f'{d["id"]}: «{s[1]}» termina antes de empezar ({s[0]})'
+        spans.append((s[1], hours[0], hours[-1]))
+    for (prev_name, _, prev_end), (name, start, _) in zip(spans, spans[1:]):
+        assert start >= prev_end, f'{d["id"]}: «{name}» empieza antes de que termine «{prev_name}»'
+
+
+def km(a, b):
+    (la1, lo1), (la2, lo2) = [tuple(map(math.radians, p)) for p in (a, b)]
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 12742 * math.asin(math.sqrt(h))
+
+
+@pytest.mark.parametrize("d", build.map_data()["days"], ids=lambda d: d["id"])
+def test_linea_del_mapa_sin_saltos(d):
+    # GeoJSON va en (lon, lat). El tramo real más largo son 67 km en línea recta: uno mucho mayor es una coordenada mal tecleada.
+    for lon, lat in d["line"]:
+        assert LAT_MIN <= lat <= LAT_MAX and LON_MIN <= lon <= LON_MAX, f'{d["id"]}: la línea pasa por ({lon}, {lat}), fuera de Escocia'
+    limit = 90 if d["id"] in DRIVING_DAYS else 5
+    for (lon1, lat1), (lon2, lat2) in zip(d["line"], d["line"][1:]):
+        dist = km((lat1, lon1), (lat2, lon2))
+        assert dist <= limit, f'{d["id"]}: salto de {dist:.0f} km entre ({lat1}, {lon1}) y ({lat2}, {lon2}); máximo {limit}'
+
+
 def test_dia_15_empieza_con_la_recogida_del_coche():
     d15 = next(d for d in build.DAYS if d["id"] == "d15")
     pickup = first_minutes(build.CAR_PICKUP)
@@ -83,6 +115,63 @@ def test_dias_de_coche_tienen_que_recortar():
     ids = {d["id"] for d in build.DAYS}
     assert DRIVING_DAYS <= set(build.CUT), f"Falta el texto «Si vais justos» en: {sorted(DRIVING_DAYS - set(build.CUT))}"
     assert set(build.CUT) <= ids, f"CUT tiene días que no existen: {sorted(set(build.CUT) - ids)}"
+
+
+def test_interiores_de_los_dias_de_coche_son_opcionales():
+    # Los interiores los decide el grupo sobre la marcha; la única excepción pedida es el Wallace Monument.
+    for d in build.DAYS:
+        if d["id"] in DRIVING_DAYS:
+            for s in d["stops"]:
+                if re.search(r"castillo|castle|catedral|museo", s[1], re.I):
+                    assert s[1] in build.OPTIONAL, f'{d["id"]}: «{s[1]}» es un interior y debe estar en OPTIONAL'
+
+
+def test_dia_17_va_por_el_wallace_monument():
+    names = [s[1] for d in build.DAYS if d["id"] == "d17" for s in d["stops"]]
+    assert "National Wallace Monument" in names, "d17: falta el Wallace Monument, que es una decisión cerrada"
+    assert "National Wallace Monument" not in build.OPTIONAL, "El Wallace Monument no es opcional"
+    assert not [n for n in names if "Pitlochry" in n], "d17: la alternativa por Pitlochry está descartada"
+
+
+def test_mapa_sin_clave_de_google():
+    assert "https://tiles.openfreemap.org/styles/" in HTML, "El mapa debe usar OpenFreeMap"
+    assert "maps.googleapis.com" not in HTML, "El mapa no puede depender de la API de Google"
+
+
+def test_lista_de_preparativos_sin_claves_repetidas():
+    keys = [k for k, _, _ in build.CHECKLIST]
+    assert len(keys) == len(set(keys)), f"Claves repetidas en CHECKLIST (se marcarían a la vez): {sorted(k for k in set(keys) if keys.count(k) > 1)}"
+
+
+def day_html(d):
+    return re.search(rf'<section class="panel day {d["id"]}"[\s\S]*?</section>', HTML).group(0)
+
+
+@pytest.mark.parametrize("d", build.DAYS, ids=lambda d: d["id"])
+def test_los_tramos_publicados_recorren_todas_las_paradas(d):
+    expected = ([d["start"][0]] if d["start"] else []) + [s[5] for s in d["stops"] if s[5]] + ([d["end"][0]] if d["end"] else [])
+    expected = [p for i, p in enumerate(expected) if i == 0 or p != expected[i - 1]]
+    route = []
+    for href in re.findall(r'<a class="leg" href="([^"]+)"', day_html(d)):
+        url = urlparse(unescape(href))
+        q = parse_qs(url.query)
+        assert (url.netloc, url.path) == ("www.google.com", "/maps/dir/"), f'{d["id"]}: enlace de tramo inesperado: {href}'
+        assert q["travelmode"] == ["driving" if d["id"] in DRIVING_DAYS else "walking"], f'{d["id"]}: modo de viaje equivocado'
+        points = q["origin"] + (q["waypoints"][0].split("|") if "waypoints" in q else []) + q["destination"]
+        assert not route or route[-1] == points[0], f'{d["id"]}: un tramo no empieza donde termina el anterior'
+        route += points if not route else points[1:]
+    assert route == expected, f'{d["id"]}: los tramos no recorren las paradas en orden'
+
+
+@pytest.mark.parametrize("d", build.DAYS, ids=lambda d: d["id"])
+def test_cada_parada_enlaza_a_su_sitio(d):
+    items = re.findall(r'<li class="stop[\s\S]*?</li>', day_html(d))
+    assert len(items) == len(d["stops"])
+    for item, s in zip(items, d["stops"]):
+        links = [urlparse(unescape(h)) for h in re.findall(r'<a class="gm" href="([^"]+)"', item)]
+        found = [(u.netloc, u.path, parse_qs(u.query)) for u in links]
+        expected = [("www.google.com", "/maps/search/", {"api": ["1"], "query": [s[5]]})] if s[5] else []
+        assert found == expected, f'{d["id"]}: enlace de «{s[1]}» equivocado: {found}'
 
 
 @pytest.mark.parametrize("d", build.DAYS, ids=lambda d: d["id"])
@@ -112,7 +201,8 @@ def test_cada_pestana_tiene_su_panel():
 
 def test_cada_dia_tiene_su_color():
     for d in build.DAYS:
-        assert f'--{d["id"]}:' in build.CSS, f'Falta el color --{d["id"]} en el CSS'
+        n = build.CSS.count(f'--{d["id"]}:#')
+        assert n == 2, f'El color --{d["id"]} debe estar en el tema claro y en el oscuro (está {n} veces)'
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node no está instalado")
