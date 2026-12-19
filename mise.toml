@@ -1,0 +1,4 @@
+# Versiones del proyecto, para todos los ordenadores y para la pipeline. Solo versiones: los comandos van aparte.
+[tools]
+node = "26.15.1"
+pnpm = "10.33.2"
