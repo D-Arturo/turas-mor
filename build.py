@@ -65,7 +65,7 @@ DAYS = [
             ("8:00", "Neptune's Staircase (Banavie)", "Escalera de 8 esclusas del Canal de Caledonia, obra de Thomas Telford, con el Ben Nevis al fondo.",
              "Está a 5 min, en la carretera a Glenfinnan, y aprovecha las primeras luces.", "Parada rápida si ya hay luz", "Neptune's Staircase, Banavie", (56.8462, -5.0866)),
             ("8:40–10:00", "Glenfinnan", "El viaducto curvo de 21 arcos (1901) por el que pasa el tren de Harry Potter, y el monumento junto al Loch Shiel donde Bonnie Prince Charlie inició la rebelión jacobita de 1745.",
-             "Reúne paisaje, historia jacobita y uno de los escenarios de cine más conocidos de Escocia.", "Mirador del viaducto a pocos minutos del centro de visitantes, que abre a las 9:30. Los trenes de ScotRail cruzan el viaducto aunque no haya tren de vapor", "Glenfinnan Visitor Centre", (56.8719, -5.4365)),
+             "Reúne paisaje, historia jacobita y uno de los escenarios de cine más conocidos de Escocia.", "Con 45 min basta para el mirador del viaducto, a pocos minutos del aparcamiento; el centro de visitantes (desde las 9:30) es opcional. Los trenes de ScotRail cruzan el viaducto aunque no haya tren de vapor", "Glenfinnan Visitor Centre", (56.8719, -5.4365)),
             ("10:45–10:55", "Commando Memorial (Spean Bridge)", "Grupo escultórico de 1952 en honor a los comandos británicos que se entrenaron en esta zona en la Segunda Guerra Mundial.",
              "Es uno de los mejores miradores sobre el Ben Nevis y está junto a la carretera.", "Parada breve", "Commando Memorial, Spean Bridge", (56.8946, -4.9363)),
             ("11:30–11:50", "Fort Augustus", "Pueblo en el extremo sur del Lago Ness, atravesado por una escalera de esclusas del canal.",
@@ -128,6 +128,21 @@ DAYS = [
         ],
     },
 ]
+
+# Paradas que se pueden saltar si vais justos (en los días de coche la regla es pasar, mirar y seguir).
+OPTIONAL = {
+    "Loch Lubnaig y Falls of Leny", "Falls of Dochart (Killin)", "Old Inverlochy Castle (Fort William)",
+    "Neptune's Staircase (Banavie)", "Commando Memorial (Spean Bridge)", "Castillo de Urquhart",
+    "Inverness Castle Experience, Victorian Market y pubs",
+    "Loch Morlich (Glenmore)", "Catedral de Dunkeld",
+}
+
+# Qué recortar primero en cada día de coche.
+CUT = {
+    "d15": "Saltad primero Falls of Dochart (os ahorráis el desvío) y después Loch Lubnaig y Old Inverlochy. Rannoch Moor, el Buachaille, Three Sisters y Glencoe son el motivo del día.",
+    "d16": "No entréis en Urquhart: el castillo se ve desde la carretera y se puede comer en Drumnadrochit, a 3 km. Neptune's Staircase y el Commando Memorial también se pueden saltar.",
+    "d17": "Saltad Loch Morlich (unos 30 min de desvío) y la visita a la catedral de Dunkeld. Clava Cairns y el Wallace Monument son el plan del día.",
+}
 
 CHECKLIST = [
     ("urquhart", "Reservar entrada y aparcamiento del castillo de Urquhart", "Día 16"),
@@ -211,7 +226,7 @@ def map_data():
     days = []
     for d in DAYS:
         stops = [{"id": f'{d["id"]}-{num}', "n": num, "name": s[1], "time": s[0], "lat": s[6][0], "lon": s[6][1],
-                  "url": gmaps(s[5]) if s[5] else None} for num, s in numbered(d) if num]
+                  "opt": s[1] in OPTIONAL, "url": gmaps(s[5]) if s[5] else None} for num, s in numbered(d) if num]
         line = ([list(d["start"][2])] if d["start"] else []) + [[x["lat"], x["lon"]] for x in stops]
         if d["end"]:
             line.append(list(d["end"][2]))
@@ -225,13 +240,15 @@ def map_data():
 
 def stop_html(d, num, s):
     time, name, desc, why, notes, q, _ = s
+    opt = name in OPTIONAL
     if num:
-        badge = (f'<button class="badge" type="button" data-stop="{d["id"]}-{num}" '
+        badge = (f'<button class="badge{" opt" if opt else ""}" type="button" data-stop="{d["id"]}-{num}" '
                  f'aria-label="Ver la parada {num} en el mapa">{num}</button>')
     else:
         badge = '<span class="badge badge-off" aria-hidden="true"></span>'
-    parts = [f'<li class="stop{"" if num else " minor"}">', badge, '<div class="stop-body">',
-             f'<p class="stop-time">{escape(time)}</p>', f'<h3>{escape(name)}</h3>']
+    tag = '<span class="tag">Si da tiempo</span>' if opt else ''
+    parts = [f'<li class="stop{"" if num else " minor"}{" is-opt" if opt else ""}">', badge, '<div class="stop-body">',
+             f'<p class="stop-time">{escape(time)}{tag}</p>', f'<h3>{escape(name)}</h3>']
     if desc:
         parts.append(f'<p class="desc">{escape(desc)}</p>')
     if why:
@@ -263,6 +280,8 @@ def day_panel(d):
         f'<div><dt>Luz</dt><dd>{escape(d["light"])}</dd></div>',
         '</dl></header>',
         f'<p class="lead">{escape(d["intro"])}</p>',
+        (f'<p class="cut"><b>Si vais justos.</b> {escape(CUT[d["id"]])}'
+         f' <span>Las paradas con borde discontinuo son las que se pueden saltar.</span></p>') if d["id"] in CUT else "",
         legs_html(d),
         '<ol class="timeline">' + "".join(stop_html(d, num, s) for num, s in numbered(d)) + '</ol>',
         f'<p class="after">{escape(d["after"])}</p>' if d.get("after") else "",
@@ -361,6 +380,12 @@ a{color:inherit}
 .badge{width:32px;height:32px;border-radius:50%;border:3px solid var(--c);background:var(--panel);color:var(--ink);font:700 14px "Atkinson Hyperlegible",system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;position:relative;z-index:1}
 .badge:hover{background:var(--c);color:#fff}
 .badge-off{width:14px;height:14px;margin:9px;border-width:2px;cursor:default}
+.badge.opt{border-style:dashed}
+.tag{display:inline-block;margin-left:10px;padding:1px 8px;border-radius:999px;border:1px dashed var(--muted);font-size:12px;font-weight:700;color:var(--muted);vertical-align:1px}
+.cut{margin:0 0 18px;padding:12px 14px;border-radius:10px;background:var(--soft);border-left:4px solid var(--c);font-size:15px}
+.cut span{display:block;margin-top:4px;color:var(--muted);font-size:14px}
+.mk.opt{border-style:dashed}
+.legend .ring.opt{border:2.5px dashed var(--ink)}
 .stop-time{margin:4px 0 2px;font-weight:700;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .stop h3{font-size:19px;font-weight:600;margin:0 0 4px}
 .stop.minor h3{font-size:17px}
@@ -503,7 +528,7 @@ JS = r"""
       });
       DATA.days.forEach(function(d){
         d.stops.forEach(function(s){
-          var el = document.createElement('button'); el.type = 'button'; el.className = 'mk'; el.textContent = s.n;
+          var el = document.createElement('button'); el.type = 'button'; el.className = 'mk' + (s.opt ? ' opt' : ''); el.textContent = s.n;
           el.style.setProperty('--c', col(d.id)); el.setAttribute('aria-label', d.label + ', parada ' + s.n + ': ' + s.name);
           var mk = new maplibregl.Marker({element: el}).setLngLat([s.lon, s.lat]).setPopup(popup(s.n + '. ' + s.name, ' ' + d.label + ', ' + s.time, s.url)).addTo(map);
           MK[s.id] = {marker: mk, el: el, day: d.id, ll: [s.lon, s.lat]};
@@ -560,7 +585,7 @@ def build():
 <div class="mapcol">
 <div id="map" role="region" aria-label="Mapa del viaje"></div>
 <p class="map-msg" id="map-msg" hidden>El mapa no ha podido cargarse. Comprueba la conexión; los enlaces a Google Maps de cada parada siguen funcionando.</p>
-<div class="legend"><ul>{legend_days}<li><span class="ring"></span>Noche</li></ul>
+<div class="legend"><ul>{legend_days}<li><span class="ring"></span>Noche</li><li><span class="ring opt"></span>Si da tiempo</li></ul>
 <p>Las líneas unen las paradas en orden. La ruta por carretera está en los tramos de Google Maps de cada día.</p></div>
 </div>
 <main class="panels">

@@ -10,3 +10,5 @@
 - Antes de diseñar o cambiar la página o el mapa, carga las skills `frontend-design` y `dataviz`; revisa el resultado con capturas en ordenador (1440 px) y móvil (390 px).
 - Actualiza `UPDATED` en `build.py` con la fecha de cada cambio.
 - Publicado en https://d-arturo.github.io/turas-mor/ con GitHub Pages desde `main`.
+- Intención del viaje: en los días de coche (15, 16 y 17) se pasa, se mira y se sigue: miradores, pueblos y paradas cortas, no actividades largas ni rutas de senderismo. Los interiores (castillos) solo si merecen la pena, y siempre como opcionales; la excepción pedida es el Wallace Monument. No propongas actividades que consuman tiempo en esos días.
+- Las paradas que se pueden saltar van en `OPTIONAL` (borde discontinuo y etiqueta "Si da tiempo") y cada día de coche tiene en `CUT` qué recortar primero.
